@@ -16,7 +16,7 @@
 <meta name="twitter:image" content="https://kguga293-cell.github.io/juntae/juntae-social29.jpg">
 <title>Juntaê — Perto ou longe, a diversão nos reúne</title>
 <link rel="manifest" href="manifest.webmanifest?v=28"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Juntaê"><link rel="apple-touch-icon" href="app28-192.png"><link rel="icon" href="app28-192.png"><link rel="stylesheet" href="style.css">
-<script defer src="config.js"></script><script defer src="data.js?v=24"></script><script defer src="vendor-qr.js"></script><script defer src="rounds34.js?v=40"></script><script defer src="draw37.js"></script><script defer src="extra.js?v=37"></script><script defer src="party.js?v=40"></script><script defer src="app.js?v=41"></script><script defer src="fun.js?v=41"></script><script defer src="online.js?v=41"></script>
+<script defer src="config.js"></script><script defer src="data.js?v=24"></script><script defer src="vendor-qr.js"></script><script defer src="rounds34.js?v=40"></script><script defer src="draw37.js"></script><script defer src="extra.js?v=37"></script><script defer src="party.js?v=40"></script><script defer src="app.js?v=42"></script><script defer src="fun.js?v=41"></script><script defer src="online.js?v=41"></script>
 <link rel="stylesheet" href="arcade.css?v=20"><link rel="stylesheet" href="flash.css?v=20"><link rel="stylesheet" href="extra.css?v=20"><link rel="stylesheet" href="studio.css?v=20"><script defer src="studio.js?v=38"></script><link rel="stylesheet" href="motion.css?v=20"><script defer src="motion.js?v=37"></script><link rel="stylesheet" href="fun.css?v=40"><link rel="stylesheet" href="comic26.css?v=27"><link rel="stylesheet" href="party28.css?v=32"><link rel="stylesheet" href="rounds34.css?v=40"><style>
 /* Só o conteúdo entre as barras pode rolar. */
 html,body{overflow:hidden;overscroll-behavior:none}
@@ -62,6 +62,39 @@ body>.shell{
 #modalBody .pick41 button[aria-pressed=true]{background:linear-gradient(#ffe96a,#ffad12);color:#111635;text-shadow:none}
 #modalBody .pick41 button[aria-pressed=true]:before{content:"✓ ";font-family:system-ui}
 #modalBody #reset41{width:100%;background:#192f78}
+#modal:has(.stop42) .modal-body{padding:12px}
+#modalBody .stop42{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);color:white;text-shadow:0 2px #051240}
+#modalBody .sign42{
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;
+ background:linear-gradient(165deg,#206bd4 0 54%,#1548a8 55%);padding:10px 10px 13px;
+ border:3px solid #071137;border-radius:12px;box-shadow:inset 0 3px #6bb9ff,0 3px #071137
+}
+#modalBody .sign42 strong{
+ display:grid;place-items:center;width:clamp(46px,14vw,64px);aspect-ratio:1;
+ background:linear-gradient(#fffbdc,#ffe299);color:#11193a;border:3px solid #081038;
+ box-shadow:inset 0 3px #fff,0 4px #ff9a13,0 6px #081038;border-radius:11px;
+ font:clamp(32px,10vw,46px)/1 var(--face);text-shadow:none
+}
+#modalBody .sign42 b,#modalBody .sign42 span{display:block;text-align:left;font:clamp(14px,4vw,19px)/1.12 var(--face);overflow-wrap:anywhere}
+#modalBody .sign42 b{color:#ffe555;margin-bottom:5px}
+#modalBody .sign42 :is(.timer,.limit42){margin:0;font:clamp(18px,5.4vw,26px)/1 var(--face);background:#091e59;color:#fff;border:2px solid #060e33;padding:8px 6px;border-radius:9px;text-align:center;white-space:nowrap;text-shadow:0 2px #040e33}
+#modalBody .sign42 .timerbar{grid-column:1/-1;height:9px;margin:5px 0 0}
+#modalBody .topics42{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:0;list-style:none;
+ padding:3px 2px 5px;overflow-y:auto;overscroll-behavior:contain;max-height:clamp(95px,calc(92dvh - 353px),420px);
+ scrollbar-color:#ffce38 #102562;scrollbar-width:thin
+}
+#modalBody .topics42.many42{grid-template-columns:repeat(2,minmax(0,1fr))}
+#modalBody .topics42 li{
+ display:flex;align-items:center;gap:8px;padding:6px 8px;min-height:36px;
+ font:clamp(16px,4.3vw,19px)/1.16 var(--face);text-align:left;overflow-wrap:anywhere;
+ background:linear-gradient(120deg,#153a91,#0d286c);border:2px solid #07143e;border-radius:9px;box-shadow:inset 0 2px #568edf55,0 2px #07143e
+}
+#modalBody .topics42.many42 li{font-size:16px;gap:5px;padding:6px 4px}
+#modalBody .topics42 li span{display:grid;place-items:center;flex:0 0 23px;height:23px;background:#ffda3a;border-radius:6px;color:#111a40;font:15px var(--face);box-shadow:0 2px #ef8711;text-shadow:none}
+#modalBody .note42{text-align:center;font:14px/1.2 var(--face);color:#d3efff}
+#modalBody .stop42+.controls{margin:10px 0 2px}
+@media(max-width:340px){#modalBody .topics42.many42{grid-template-columns:minmax(0,1fr)}}
 </style><link rel="stylesheet" href="draw37.css"></head>
 <body>
 <header class="topbar">
