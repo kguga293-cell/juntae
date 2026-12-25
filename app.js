@@ -31,6 +31,30 @@ function btn(id,label,style='primary'){return '<button class="'+style+'" id="'+i
 function on(id,fn){const el=$('#'+id);if(el)el.onclick=fn}
 function val(id){return $('#'+id)?.value}
 function input(id,label,type='text',placeholder='',extra=''){return '<label class="field" for="'+id+'">'+label+'<input id="'+id+'" type="'+type+'" placeholder="'+esc(placeholder)+'" '+extra+'></label>'}
+const blindRange38=Array.from({length:300},(_,i)=>i+1);
+function goal38(x){return Math.min(300,Math.max(1,Math.round(Number(x)||10)))}
+function goalLabel38(x){
+ const m=Math.floor(x/60),s=x%60;
+ return (m?m+' min':'')+(m&&s?' ':'')+(s?s+' s':'')
+}
+function time38(seconds){
+ const cs=Math.round(seconds*100);
+ return cs<6000?(cs/100).toFixed(2).replace('.',',')+' s':Math.floor(cs/6000)+':'+String(Math.floor(cs/100)%60).padStart(2,'0')+','+String(cs%100).padStart(2,'0')
+}
+function blindSeconds38(m,s){
+ const choices=blindRange38.slice(0,60).map(n=>n-1).filter(n=>m===5?n===0:m>0||n!==0);
+ return choices.map(n=>'<option value="'+n+'" '+(s===n?'selected':'')+'>'+String(n).padStart(2,'0')+' s</option>').join('')
+}
+function blindPicker38(v){
+ const n=goal38(v),m=Math.floor(n/60);
+ return '<div class="target38"><strong>Tempo-alvo · 1 s a 5 min</strong>'+select('minutes38','Minutos',[0,1,2,3,4,5].map(n=>[n,n+' min']),m)+'<label class="field" for="seconds38">Segundos<select id="seconds38" '+(m===5?'disabled':'')+'>'+blindSeconds38(m,n%60)+'</select></label></div>'
+}
+function readGoal38(){return $('#minutes38')?goal38(Number(val('minutes38'))*60+Number(val('seconds38'))):10}
+body.addEventListener('change',e=>{
+ if(e.target.id!=='minutes38')return;
+ const m=Number(e.target.value),el=$('#seconds38');
+ el.innerHTML=blindSeconds38(m,m===5?0:Math.max(m?0:1,Number(el.value)));el.disabled=m===5
+});
 const lightningSeconds=[5,8,12,15,20,25,30];
 function lightningPicker(id,selected=5){
  return select(id,'Tempo por jogador',lightningSeconds.map(n=>[n,n+' segundos']),selected)
@@ -57,17 +81,17 @@ if(group.length<g.min){showModal(g.name,g.emoji,'<p>'+esc(g.rules)+'</p><div cla
 let opts='';if(id==='truth')opts=select('level','Nível',[['leve','Leve'],['medio','Médio'],['intenso','Intenso']], 'leve');
 if(id==='who'||id==='mime'){opts=select('category','Categoria',['Todas',...Object.keys(D.words)],'Todas')+select('duration','Tempo por rodada',[[30,'30 segundos'],[60,'60 segundos'],[90,'90 segundos']],60)}
 if(id==='stop')opts=select('duration','Tempo da rodada',[[60,'1 minuto'],[90,'1 minuto e 30 segundos'],[120,'2 minutos']],90);
-if(id==='blind')opts=select('target','Tempo-alvo',[[5,'5 segundos'],[10,'10 segundos'],[15,'15 segundos']],10);
+if(id==='blind')opts=blindPicker38(load('jt-prefs',{}).blind);
 if(id==='lightning')opts=lightningPicker('duration');
 if(id==='cards')opts=deckPicker('deckSize',group.length);
 if(id==='bomb')opts=select('duration','Duração máxima (secreta)',[[20,'Curta · até 20s'],[40,'Normal · até 40s'],[60,'Longa · até 60s']],40);
 if(id==='draw')opts=setup37();if(id==='emoji'){const [,label,values,def]=localOptions[id];opts=select('duration',label,values.map(v=>[v,v+' segundos']),def)}
-opts+=adminPicker(g,group);showModal(g.name,g.emoji,guide(g)+(opts?'<details class="adjust" '+(['cards','draw'].includes(id)?'open':'')+'><summary>Ajustes da partida</summary><div class="setup">'+opts+'</div></details>':'')+'<div class="turn"><span><i class="glyph users"></i> '+group.length+' no grupo</span><span>'+esc(g.players)+'</span></div>'+(g.kind==='party'?'<div class="hint">Penalidades são simbólicas: pontos, ou uma brincadeira voluntária. Bebidas nunca são obrigatórias.</div>':'')+controls(btn('editGroup','Editar grupo','ghost'),btn('startGame','COMEÇAR')));
+opts+=adminPicker(g,group);showModal(g.name,g.emoji,guide(g)+(opts?'<details class="adjust" '+(['cards','draw','blind'].includes(id)?'open':'')+'><summary>Ajustes da partida</summary><div class="setup">'+opts+'</div></details>':'')+'<div class="turn"><span><i class="glyph users"></i> '+group.length+' no grupo</span><span>'+esc(g.players)+'</span></div>'+(g.kind==='party'?'<div class="hint">Penalidades são simbólicas: pontos, ou uma brincadeira voluntária. Bebidas nunca são obrigatórias.</div>':'')+controls(btn('editGroup','Editar grupo','ghost'),btn('startGame','COMEÇAR')));
 if(localOptions[id]){
  const el=$('#'+localOptions[id][0]),v=load('jt-prefs',{})[id];
  if(el&&Array.from(el.options).some(o=>o.value===String(v)))el.value=v
 }
-on('editGroup',()=>{showModal('Seu grupo','👥','<div id="groupSetup"></div>');playerManager('groupSetup',()=>setupGame(id))});on('startGame',()=>{const settings=id==='draw'?prefs37():{level:val('level'),category:val('category'),duration:Number(val('duration')),target:Number(val('target')),deckSize:Number(val('deckSize'))};gameState={admin:group.find(p=>p.id===val('fixedAdmin')),players:[...group],i:0,settings,used:[]};runGame(id)})}
+on('editGroup',()=>{showModal('Seu grupo','👥','<div id="groupSetup"></div>');playerManager('groupSetup',()=>setupGame(id))});on('startGame',()=>{const settings=id==='draw'?prefs37():{level:val('level'),category:val('category'),duration:Number(val('duration')),target:readGoal38(),deckSize:Number(val('deckSize'))};gameState={admin:group.find(p=>p.id===val('fixedAdmin')),players:[...group],i:0,settings,used:[]};runGame(id)})}
 function word(){const c=gameState.settings.category;return chooseUnique(c==='Todas'||!c?Object.values(D.words).flat():D.words[c])}
 function current(){return gameState.players[gameState.i%gameState.players.length]}
 function nextPlayer(){gameState.i=(gameState.i+1)%gameState.players.length}
@@ -149,7 +173,7 @@ function memoryGame(){
   ready();
 }
 
-function blindGame(){const s=gameState,target=s.settings.target;let idx=0,results=[];function prep(){const p=s.players[idx];setBody(turn(p,(idx+1)+' / '+s.players.length)+watch24(target)+controls(btn('startBlind','INICIAR')));on('startBlind',()=>{const start=performance.now();setBody(turn(p,'Contando…')+watch24(target,'hidden')+controls(btn('endBlind','PARAR!','danger')));on('endBlind',()=>{const elapsed=(performance.now()-start)/1000,delta=Math.abs(elapsed-target);results.push({p,elapsed,delta});setBody(turn(p,'Tempo registrado')+round('EM SEGREDO','Tempo salvo!','<p>Todos os tempos aparecem no final.</p>')+controls(btn('nextBlind',idx===s.players.length-1?'Ver ranking':'Próximo jogador')));on('nextBlind',()=>{idx++;if(idx<s.players.length)prep();else ranking()})})})}function ranking(){results.sort((a,b)=>a.delta-b.delta);points(results[0].p,2);recordRound();setBody(round('VENCEDOR',results[0].p.name,'<p>Mais próximo de '+target+' segundos!</p>')+watchResults24(results.map(r=>({p:r.p,t:r.elapsed})),target,0)+controls(btn('againBlind','Jogar novamente')));on('againBlind',blindGame)}prep()}
+function blindGame(){const s=gameState,target=s.settings.target;let idx=0,results=[];function prep(){const p=s.players[idx];setBody(turn(p,(idx+1)+' / '+s.players.length)+watch24(target)+controls(btn('startBlind','INICIAR')));on('startBlind',()=>{const start=performance.now();setBody(turn(p,'Contando…')+watch24(target,'hidden')+controls(btn('endBlind','PARAR!','danger')));on('endBlind',()=>{const elapsed=(performance.now()-start)/1000,delta=Math.abs(elapsed-target);results.push({p,elapsed,delta});setBody(turn(p,'Tempo registrado')+round('EM SEGREDO','Tempo salvo!','<p>Todos os tempos aparecem no final.</p>')+controls(btn('nextBlind',idx===s.players.length-1?'Ver ranking':'Próximo jogador')));on('nextBlind',()=>{idx++;if(idx<s.players.length)prep();else ranking()})})})}function ranking(){results.sort((a,b)=>a.delta-b.delta);points(results[0].p,2);recordRound();setBody(round('VENCEDOR',results[0].p.name,'<p>Mais próximo de '+goalLabel38(target)+'!</p>')+watchResults24(results.map(r=>({p:r.p,t:r.elapsed})),target,0)+controls(btn('againBlind','Jogar novamente')));on('againBlind',blindGame)}prep()}
 
 // Account: real Supabase Auth when configured. Demo is guest-only, not a fake account.
 const conf=window.FESTA_CONFIG||{},configured=typeof conf.supabaseUrl==='string'&&/^https:\/\//.test(conf.supabaseUrl)&&typeof conf.supabasePublishableKey==='string'&&!!conf.supabasePublishableKey;

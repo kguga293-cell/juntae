@@ -119,11 +119,11 @@ new MutationObserver(()=>{
 
 function watch24(target,t=null){
  const data=t===null?'':Number.isFinite(t)?' data-elapsed="'+t+'"':'';
- return '<div class="watch24 '+(t==='hidden'?'covered':'')+'"'+data+' data-goal="'+target+'"><i></i><div><small>'+(t==='hidden'?'SEM OLHAR':t===null?'ALVO':'TEMPO')+'</small><output>'+(t==='hidden'?'•••':t===null?target+' s':'0,00 s')+'</output></div></div>'
+ return '<div class="watch24 '+(t==='hidden'?'covered':'')+'"'+data+' data-goal="'+target+'"><i></i><div><small>'+(t==='hidden'?'SEM OLHAR':t===null?'ALVO':'TEMPO')+'</small><output>'+(t==='hidden'?'•••':t===null?goalLabel38(target):'0,00 s')+'</output></div></div>'
 }
 function watchResults24(times,target,first){
  if(!times.length)return '';
- return '<section class="end24">'+watch24(target,times[first].t)+'<p>Alvo de '+target+' s · toque para rever</p>'+times.map(({p,t},i)=>'<button data-replay="'+t+'" aria-pressed="'+(i===first)+'"><b>'+esc(p.name)+'</b><strong>'+t.toFixed(2).replace('.',',')+' s</strong><small>± '+Math.abs(t-target).toFixed(2).replace('.',',')+' s</small></button>').join('')+'</section>'
+ return '<section class="end24">'+watch24(target,times[first].t)+'<p>Alvo de '+goalLabel38(target)+' · toque para rever</p>'+times.map(({p,t},i)=>'<button data-replay="'+t+'" aria-pressed="'+(i===first)+'"><b>'+esc(p.name)+'</b><strong>'+time38(t)+'</strong><small>± '+Math.abs(t-target).toFixed(2).replace('.',',')+' s</small></button>').join('')+'</section>'
 }
 function wind24(el,t){
  if(!el)return;
@@ -133,7 +133,7 @@ function wind24(el,t){
   if(!el.isConnected||el.wind!==token)return;
   const k=calm?1:Math.min(1,Math.max(0,(now-begin)/1050)),v=t*(1-(1-k)**3);
   el.style.setProperty('--hand',360*v/Number(el.dataset.goal)+'deg');
-  out.textContent=v.toFixed(2).replace('.',',')+' s';
+  out.textContent=time38(v);
   if(k<1)requestAnimationFrame(tick);else playCue('watchStop')
  }
  requestAnimationFrame(tick)

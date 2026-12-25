@@ -10,7 +10,7 @@ const localOptions={
  stop:['duration','Tempo da rodada',[60,90,120],90],
  bomb:['duration','Duração máxima secreta',[20,40,60],40],
  lightning:['duration','Tempo por jogador',lightningSeconds,5],
- blind:['target','Tempo-alvo',[5,10,15],10],
+ blind:['target','Tempo-alvo',blindRange38,10],
  cards:['deckSize','Tamanho do baralho',deckSizes,32]
 };
 const rims={gold:'Ouro',ice:'Gelo',ruby:'Rubi',nova:'Cósmica'};
