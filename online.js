@@ -10,7 +10,7 @@ const name=id=>snapshot?.members.find(x=>x.id===id)?.name||snapshot?.state.playe
 const clone=o=>JSON.parse(JSON.stringify(o));
 const norm=x=>String(x??'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
 let reconnecting=false,lastWin='',pendingInk=null,uploading=false;
-function cleanup(){reactionRoom(null);delete body.dataset.match;if(roomOpen&&!demo)sessionStorage.removeItem('jt-active');pendingInk=null;reconnecting=false;if(demo){clearTimeout(demo.job);demo=null;snapshot=null;onlineDraft={};memoryShown="";localRound=""}document.body.classList.remove("in-practice");roomOpen=false;clearInterval(interval);clearInterval(localTimer);interval=null;localTimer=null;lastRender='';blindStart=0;memoryInput=[]}
+function cleanup(){reactionRoom(null);delete body.dataset.scene;delete body.dataset.match;if(roomOpen&&!demo)sessionStorage.removeItem('jt-active');pendingInk=null;reconnecting=false;if(demo){clearTimeout(demo.job);demo=null;snapshot=null;onlineDraft={};memoryShown="";localRound=""}document.body.classList.remove("in-practice");roomOpen=false;clearInterval(interval);clearInterval(localTimer);interval=null;localTimer=null;lastRender='';blindStart=0;memoryInput=[]}
 modal.addEventListener('close',()=>{if(demo&&location.hash.startsWith('#treino'))history.replaceState(null,'',location.pathname+location.search);cleanup()});
 function rpc(fn,args={}){if(demo)throw Error('Sala de treino sem conexão externa.');const call=supa.rpc(fn,args);
  if(fn==='junta_sync'&&typeof AbortSignal.timeout==='function')call.abortSignal(AbortSignal.timeout(9500));
@@ -257,7 +257,7 @@ function tickFive(s){
  const tip=delta>=5000?'Tempo esgotado!':example?name(s.turn)+' diz “'+example+'”':me()===s.turn?(s.mode==='near'?'Sua vez! Fale em voz alta.':'Fale na chamada ou digite abaixo.'):'Ouça as respostas de '+name(s.turn)+'.';
  if($('#fiveTip').textContent!==tip)$('#fiveTip').textContent=tip;
 }
-function renderPlay(s){const own=s.turn===me(),secret=snapshot.secret?.view,g=D.games.find(g=>g.id===s.game);let h=onlineHeader()+(s.review?'':turn({name:s.game==='emoji'?'Todos jogam':name(s.turn)},g?.name||'Partida'))+(s.game==='five'&&s.step==='answer'&&!s.review?fiveStage(s):(s.game==='cards'?'':promptHTML(s))+onlineTimer(s)),binds=[],acts=[];
+function renderPlay(s){const own=s.turn===me(),secret=snapshot.secret?.view,g=D.games.find(g=>g.id===s.game);let h=onlineHeader()+(s.review?'':turn({name:s.game==='emoji'?'Todos jogam':name(s.turn)},g?.name||'Partida'))+(s.game==='five'&&s.step==='answer'&&!s.review?fiveStage(s):(s.game==='cards'?'':s.game==='blind'?watch24(s.target,blindStart||s.submitted.includes(me())?'hidden':null):promptHTML(s))+onlineTimer(s)),binds=[],acts=[];
 if(!s.review&&((s.admin&&['truth','lightning'].includes(s.game))||s.game==='five'||(s.mode==='near'&&s.game==='lightning')))h+='<div class="review-progress">Vez '+((s.sent||0)+1)+' de '+(s.remaining||s.players).length+' · Conferência no final</div>';
 if(s.game==='lightning'&&s.lives&&!s.review)h+='<div class="hearts23">'+'❤️'.repeat(s.lives[s.turn]||0)+' · '+esc(name(s.turn))+'</div>';if(secret)h+='<div class="notice"><b><i class="glyph lock"></i> Somente você:</b> '+esc(secret)+'</div>';
 function add(id,label,fn,style='primary'){acts.push([id,label,fn,style])}
@@ -343,7 +343,7 @@ function roomSound(s){
  if(s.game==='bomb'&&s.phase==='play'&&s.review)playCue('boom');
 }
 function render(){if(!roomOpen||!snapshot||!modal.open)return;const s=snapshot.state;const key=String(snapshot.closed)+':'+snapshot.revision+':'+snapshot.members.map(x=>[x.id,x.avatar,s.phase==='lobby'&&x.away].join('-')).join(',')+':'+snapshot.host+':'+(snapshot.screen||'')+':'+s.phase;if(key===lastRender)return;lastRender=key;
-body.dataset.match=!snapshot.closed&&s.phase!=='lobby'?'yes':'no';
+body.dataset.scene=s.game||'';body.dataset.match=!snapshot.closed&&s.phase!=='lobby'?'yes':'no';
 reactionRoom(body.dataset.match==='yes'&&!demo?s.round:null);
 if(!snapshot.closed)roomSound(s);if(localRound!==s.round){localRound=s.round;onlineDraft={};blindStart=0;memoryInput=[];memoryShown=''}
 if(snapshot.closed){setBody(round('SALA ENCERRADA','Até a próxima!')+controls(btn('closeOnline','Voltar')));on('closeOnline',()=>{save('ff-room-'+me(),null);roomId=null;closeModal()});return}
@@ -351,12 +351,12 @@ const canvas=$('.sketch');
 if(s.phase==='play'&&s.game==='draw'&&canvas?.dataset.round===s.round&&canvas.dataset.owner===me()){
  if(s.turn!==me())paint(canvas,s.lines);$('#guessFeed').innerHTML=guessFeed(s);return;
 }
-if(s.phase==='lobby')lobbyUI();else if(s.phase==='play')renderPlay(s);else if(s.phase==='result'){if(lastWin!==s.round){lastWin=s.round;if(s.game==='cards'){playCue('snap');playCue('blast')}else playCue(/BOOM/.test(s.prompt)?'boom':verdict(s)==='DERROTA'?'miss':s.prompt==='Tempo esgotado'?'time':'win')}clearInterval(localTimer);setBody(onlineHeader()+round(verdict(s),s.prompt,(s.game==='cards'?'<div class="final-card">'+playingCard(s.revealed.at(-1),'exploded',true,true,true)+'</div>':'')+'<p>'+esc(s.detail||'')+'</p>',true)+(s.admin?adminPanel(s):'')+scoreHTML(s)+(demo?controls(btn('practiceAgain','Nova partida')):host()?controls(btn('returnLobby','Voltar ao lobby')):'<div class="room-wait">Aguardando uma nova rodada.</div>'));bindLeave();if(s.admin)bindElection(s);if(demo)on('practiceAgain',practiceLobby);else on('returnLobby',lobby)}}
+if(s.phase==='lobby')lobbyUI();else if(s.phase==='play')renderPlay(s);else if(s.phase==='result'){if(lastWin!==s.round){lastWin=s.round;if(s.game==='cards'){playCue('snap');playCue('blast')}else playCue(/BOOM/.test(s.prompt)?'boom':verdict(s)==='DERROTA'?'miss':s.prompt==='Tempo esgotado'?'time':'win')}clearInterval(localTimer);setBody(onlineHeader()+round(verdict(s),s.prompt,(s.game==='cards'?'<div class="final-card">'+playingCard(s.revealed.at(-1),'exploded',true,true,true)+'</div>':'')+(s.finalTimes?'':'<p>'+esc(s.detail||'')+'</p>'),true)+(s.finalTimes?watchResults24(s.finalTimes.map(r=>({p:{name:name(r.id)},t:r.t})),s.target,Math.max(0,s.finalTimes.findIndex(r=>r.id===me()))):'')+(s.admin?adminPanel(s):'')+scoreHTML(s)+(demo?controls(btn('practiceAgain','Nova partida')):host()?controls(btn('returnLobby','Voltar ao lobby')):'<div class="room-wait">Aguardando uma nova rodada.</div>'));bindLeave();if(s.admin)bindElection(s);if(demo)on('practiceAgain',practiceLobby);else on('returnLobby',lobby)}}
 function finishVotes(s,m){const votes=Object.values(m.votes||{}),counts={};votes.forEach(v=>counts[v]=(counts[v]||0)+1);const max=Math.max(0,...Object.values(counts)),winners=Object.keys(counts).filter(id=>counts[id]===max),win=winners.length===1&&winners[0]===m.impostor;if(win)s.players.filter(x=>x.id!==m.impostor).forEach(x=>award(s,x.id));else award(s,m.impostor,2);result(s,win?'Impostor descoberto!':'O impostor venceu!',name(m.impostor)+' era o impostor. Palavra: '+m.word)}
 function stopScore(s,m){
 if(s.admin&&s.sheet===undefined){s.sheet=0;delete s.deadline;delete s.duration;nextSheet(s,m);return}
 const answers=m.answers||{},ids=s.players.map(x=>x.id),totals={};for(const id of ids){let total=0;for(let i=0;i<s.categories.length;i++){let a=norm(answers[id]?.[i]);if(!a||!a.startsWith(norm(s.letter)))continue;let dup=ids.some(other=>other!==id&&norm(answers[other]?.[i])===a);total+=dup?5:10}totals[id]=total;award(s,id,total)}const sorted=ids.sort((a,b)=>totals[b]-totals[a]);result(s,'Stop!',name(sorted[0])+' fez '+totals[sorted[0]]+' pontos.'+(s.admin?' Respostas conferidas.':' O grupo valida os significados.'))}
-function blindScore(s,m){let arr=s.players.map(p=>({id:p.id,t:m.times?.[p.id]})).filter(x=>Number.isFinite(x.t)).sort((a,b)=>Math.abs(a.t-s.target)-Math.abs(b.t-s.target));if(!arr.length){result(s,'Sem resultados','Nenhum tempo enviado.');return}award(s,arr[0].id,2);result(s,name(arr[0].id)+' venceu!',arr.map(x=>name(x.id)+': '+x.t.toFixed(2)+'s').join(' · '))}
+function blindScore(s,m){let arr=s.players.map(p=>({id:p.id,t:m.times?.[p.id]})).filter(x=>Number.isFinite(x.t)).sort((a,b)=>Math.abs(a.t-s.target)-Math.abs(b.t-s.target));if(!arr.length){result(s,'Sem resultados','Nenhum tempo enviado.');return}s.finalTimes=arr;award(s,arr[0].id,2);result(s,name(arr[0].id)+' venceu!',arr.map(x=>name(x.id)+': '+x.t.toFixed(2)+'s').join(' · '))}
 function eliminate(s,id,why){if(s.lives&&--s.lives[id]>0){rotate(s,s.remaining);s.deadline=now()+s.duration*1000;s.detail=why;return}const ix=s.remaining.indexOf(id);s.remaining=s.remaining.filter(x=>x!==id);if(s.remaining.length<=1){if(s.remaining[0])award(s,s.remaining[0],2);result(s,'Vencedor: '+name(s.remaining[0]),name(id)+' eliminado. '+why);return}s.turn=s.remaining[ix%s.remaining.length];s.deadline=now()+s.duration*1000;s.detail=why}
 function process(s,secrets,a){const p=a.payload,u=a.user_id,m=meta(s,secrets),member=s.players.some(x=>x.id===u),own=u===s.turn,byHost=u===snapshot.host;if(p.round!==s.round||!member)return;
 if(s.admin&&p.type==='elect'){elect(s,p,u,secrets,m);return}
@@ -475,7 +475,7 @@ function practiceOpen(){
 function practiceLobby(){
  clearInterval(localTimer);clearTimeout(demo.job);demo.busy=false;
  const prior=snapshot.state;
- snapshot.state={phase:'lobby',scores:prior.scores,roundNumber:prior.roundNumber||0,jokers:prior.game==='truth'?prior.jokers:[]};delete body.dataset.match;
+ snapshot.state={phase:'lobby',scores:prior.scores,roundNumber:prior.roundNumber||0,jokers:prior.game==='truth'?prior.jokers:[]};delete body.dataset.scene;delete body.dataset.match;
  demo.seat='you';demo.message='';snapshot.hostSecrets={};snapshot.secret=null;
  const games=D.games.map(g=>[g.id,g.name]);
  setBody('<div class="practice-intro"><b>SIMULAÇÃO • 4 CELULARES</b><p>Você é o anfitrião. Os outros três jogadores são virtuais. Os pontos ficam só neste treino.</p></div>'+seatBar()+

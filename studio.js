@@ -35,7 +35,7 @@ function displayPrefs(){
 }
 function preferences(){
  const slider=(key,label,min,def)=>'<label class="meter" for="set-'+key+'"><span>'+label+'<output id="out-'+key+'"></output></span><input type="range" id="set-'+key+'" min="'+min+'" max="100" step="5" value="'+Number(load('jt-'+key,def))+'"></label>';
- showModal('Configurações','', '<section class="devicePrefs"><div class="switches"><button id="audioSet"></button></div>'+slider('volume','Volume dos efeitos',0,80)+slider('light','Brilho do jogo',40,100)+'<div class="switches"><button id="motionSet"></button></div><div class="jtMenu"><button id="jtTV"><i class="tvIcon"></i>Modo TV</button></div></section>'+controls(btn('restorePrefs','Restaurar','ghost'),btn('donePrefs','Pronto')));
+ showModal('Configurações','', '<section class="devicePrefs"><div class="switches"><button id="audioSet"></button></div>'+slider('volume','Volume dos efeitos',0,80)+'<div class="sound24"><b>Estilo dos efeitos</b><div>'+soundStyles24.map((x,i)=>'<button data-play24="'+i+'" aria-pressed="'+(i===style24())+'">'+x+'</button>').join('')+'</div><small>Toque para escolher e ouvir</small>'+select('test24','Testar som',[['watchStart','Cronômetro'],['pull','Puxar carta'],['snap','Virar carta'],['shuffle','Embaralhar'],['boom','Explosão'],['fuse','Pavio'],['paint','Desenho'],['erase','Borracha'],['point','Acerto'],['miss','Erro'],['win','Vitória'],['time','Fim do tempo'],['tick','Contagem'],['pin','Reação'],['open','Abrir menu'],['close','Fechar menu'],['stamp','Votação'],['tap','Botão'],['pass','Passar vez'],['send','Enviar resposta'],['pad1','Memória']])+'</div>'+slider('light','Brilho do jogo',40,100)+'<div class="switches"><button id="motionSet"></button></div><div class="jtMenu"><button id="jtTV"><i class="tvIcon"></i>Modo TV</button></div></section>'+controls(btn('restorePrefs','Restaurar','ghost'),btn('donePrefs','Pronto')));
  $('#modalIcon').innerHTML=gear;
  function refresh(){
   for(const [id,label,v] of [['audioSet','Som',soundOn],['motionSet','Animações',!load('jt-reduce',false)]]){
@@ -54,9 +54,14 @@ function preferences(){
   if(key==='volume')input.onchange=()=>{if(soundOn)playCue('tap')}
  }
  function audio(v){soundOn=v;syncAudio();localStorage.setItem('jt-sound',v?'on':'off');if(v)playCue('tap')}
+ $$('[data-play24]').forEach((b,i)=>b.onclick=()=>{
+   save('jt-style',i);$$('[data-play24]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+   if(!soundOn||!load('jt-volume',80)){toast('Ative o som e aumente o volume para ouvir.');return}
+   const key=val('test24');delete fxStamp[key];delete fxStamp.blast;delete fxStamp.boom;playCue(key)
+ });
  refresh();on('audioSet',()=>{audio(!soundOn);refresh()});on('jtTV',tvPair);
  on('motionSet',()=>{save('jt-reduce',!load('jt-reduce',false));refresh()});
- on('restorePrefs',()=>{save('jt-volume',80);save('jt-light',100);save('jt-reduce',false);audio(true);preferences()});
+ on('restorePrefs',()=>{save('jt-style',0);save('jt-volume',80);save('jt-light',100);save('jt-reduce',false);audio(true);preferences()});
  on('donePrefs',()=>{closeModal();toast('Configurações salvas!')})
 }
 displayPrefs();on('gear',preferences);on('accountBtn',profilePanel);on('mobileAccount',profilePanel);

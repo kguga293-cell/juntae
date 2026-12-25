@@ -38,3 +38,65 @@
 #modalBody .controls:has(#pick0)>button:not([id^=pick]){grid-column:1/-1}
 #modalBody :is(#truth,#dare,#chooseTruth,#chooseDare){display:block}
 #modalBody .result:has(+ .controls #newCards){padding:14px 8px;background:linear-gradient(155deg,#b42a59,#631c6e);border:3px solid #ff9773;border-radius:16px;text-align:center;color:white}
+#cheer23 button,#tray24 .pinGrid button,.float23{display:grid;place-items:center;box-sizing:border-box}
+.pin24{display:block;background-repeat:no-repeat;pointer-events:none;filter:drop-shadow(0 2px 0 #080c44a6)}
+#cheer23 button{padding:3px;width:min(13vw,50px);height:min(13vw,50px)}
+#cheer23 #more24{background:linear-gradient(#ffe753,#ff9416);font-size:25px;color:#101947}
+#tray24{background:linear-gradient(#1969c4,#0c287b);border:4px solid #080d30;border-radius:22px;color:white;width:min(94vw,460px);max-height:84dvh;padding:0;box-sizing:border-box;overscroll-behavior:contain}
+#tray24::backdrop{background:#040c31b0}
+#tray24 header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;position:sticky;top:0;background:#0f3083;z-index:2;font:24px var(--face);text-shadow:0 3px #071039}
+.pinGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:10px}
+.pinGrid button{aspect-ratio:1;min-width:0;border:2px solid #0b174e;border-radius:16px;background:linear-gradient(#58bcff,#1755c1);padding:3px;box-shadow:inset 0 3px #fff5,0 2px #06072b}
+#modal .float23{width:min(23vw,96px);aspect-ratio:1}
+#modalBody[data-theme]:not([data-theme=""]) .round-card:not(.podium23){background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--theme24) 44%,transparent),transparent 76%),linear-gradient(145deg,#153fa8,#0a1954);border:3px solid var(--theme24);box-shadow:inset 0 3px #ffffff47,0 5px #071334;isolation:isolate}
+#modalBody .mark24{display:flex;align-items:center;justify-content:center;gap:18px;pointer-events:none;height:clamp(54px,10dvh,94px);margin:0 auto 8px}
+#modalBody .mark24 .art{height:100%;width:auto;aspect-ratio:1}
+.mark24 span{font:30px var(--face);color:var(--theme24);text-shadow:0 3px 0 #001135;transform:rotate(-18deg)}
+.mark24 span:last-child{transform:rotate(18deg)}
+#modalBody .podium23 .mark24{display:none}
+#modalBody[data-theme=stop] .round-card:not(.podium23) .prompt{margin:auto;width:fit-content;padding:3px 18px;background:#fff1c3;border:4px solid #201638;border-radius:13px;box-shadow:0 5px #ff9c28;color:#142255;text-shadow:none;-webkit-text-stroke:0;font-size:42px}
+#modalBody[data-theme=emoji] .round-card:not(.podium23) .prompt{font-size:clamp(30px,8vw,52px);line-height:1.45}
+#modalBody[data-theme=draw] canvas.sketch{border:5px solid #12255b;outline:3px solid #ffd251;box-shadow:0 7px #102464}
+#modalBody[data-theme=memory] .memory-pad.lit{box-shadow:inset 0 0 0 5px #fff,0 0 23px var(--pad)}
+#modalBody[data-theme=who] .round-card:not(.podium23){border-style:dashed}
+#modalBody[data-theme=mime] .round-card:not(.podium23){background:radial-gradient(ellipse at top,#b84396,#601359 60%,#280d47);border-inline:9px double #ff748c}
+#modalBody[data-theme=impostor] .secret-cover{background:repeating-linear-gradient(135deg,#7027ad33 0 9px,transparent 9px 18px),#230851;border-color:#cf86ff}
+#modalBody[data-theme=lightning] .timer,#modalBody[data-theme=five] .timer{color:#fff27e;text-shadow:0 4px #bb450c,0 0 18px #ffad28}
+#modalBody .watch24{--hand:0deg;position:relative;width:clamp(144px,30dvh,210px);aspect-ratio:1;margin:36px auto 16px;border:6px solid #071138;border-radius:50%;background:radial-gradient(circle,#0b225c 0 54%,transparent 55% 63%,#07133b 64% 66%,#ffbb27 67%),repeating-conic-gradient(#86eaff 0deg 1.7deg,#0a235b 1.7deg 6deg);box-shadow:inset 0 5px 0 #fff38a,0 6px #ae4806,0 10px #030c38,0 0 32px #41bbff85;isolation:isolate}
+.watch24:before,.watch24:after{content:'';position:absolute;top:-12%;left:39%;width:22%;height:9%;box-sizing:border-box;border:4px solid #071138;border-radius:6px;background:linear-gradient(#fffcb1,#f88003);z-index:-1}
+.watch24:after{left:78%;top:1%;transform:rotate(39deg);background:#ff466b}
+.watch24 i{position:absolute;left:calc(50% - 4px);bottom:50%;height:44%;width:8px;border-radius:100% 100% 4px 4px;background:#ff5149;transform-origin:center bottom;transform:rotate(var(--hand));box-shadow:0 0 8px #ff831e}
+.watch24>div{position:absolute;inset:29% 7%;display:grid;place-content:center;text-align:center;border-radius:17px;background:linear-gradient(#020c28,#0d3870);border:3px solid #275aac;box-shadow:0 3px 0 #000a;font:clamp(23px,7vw,36px)/1.15 var(--face);color:#fff;font-variant-numeric:tabular-nums}
+.watch24 small{font:14px var(--face);letter-spacing:2px;color:#72f7fb}
+.watch24.covered i{visibility:hidden}
+.watch24.covered>div{transform:rotate(-6deg);background:repeating-linear-gradient(135deg,#121337 0 8px,#171a43 8px 16px);border-color:#ffae23}
+.end24 p{text-align:center}
+.end24 button{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;width:100%;background:#102967;border:2px solid #071744;color:#fff;border-radius:12px;padding:12px 10px;margin:5px 0;text-align:left;font-size:17px}
+.end24 button b{overflow-wrap:anywhere}
+.end24 button small{color:#b8eaff}
+.end24 button[aria-pressed=true]{background:#1054a9;border-color:#ffe846}
+@keyframes spring24{0%{scale:.74;translate:0 12px;opacity:.1}70%{scale:1.04}100%{scale:1;translate:0;opacity:1}}
+@keyframes drift24{50%{translate:0 -4px;rotate:5deg}}
+@keyframes shine24{50%{filter:brightness(1.26);scale:1.12}}
+@keyframes turn24{0%{transform:perspective(500px) rotateY(-78deg)}100%{transform:perspective(500px) rotateY(0)}}
+@keyframes swipe24{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes pop24{0%{scale:.75;rotate:-12deg}60%{scale:1.12;rotate:4deg}100%{scale:1;rotate:0deg}}
+@media(prefers-reduced-motion:no-preference){
+html:not(.calm) :is(#tray24[open],.watch24,.end24 button,.pinGrid button,.votes23 button,.mark24,.online-score,.admin-review,.secret-tip,.hint,.picks button,.controls button,.notice,.seat,.room-wait,.adjust[open] .setup){animation:spring24 .27s ease-out backwards}
+html:not(.calm) :is(.pinGrid,.controls,.end24,.votes23) button:nth-child(even){animation-delay:45ms}
+html:not(.calm) :is(.pinGrid,.end24,.votes23) button:nth-child(3n){animation-delay:85ms}
+html:not(.calm) :is(.mark24 .art,.watch24.covered>div){animation:drift24 2.9s ease-in-out infinite}
+html:not(.calm) .watch24.covered>div{animation-iteration-count:1;animation-duration:.38s}
+html:not(.calm) :is(.mark24 span,.hearts23,.bomb-idle){animation:shine24 1.65s ease-in-out infinite}
+html:not(.calm) :is(#truth,#dare,#chooseTruth,#chooseDare,.secret-cover,[data-theme=impostor] .notice){animation:turn24 .32s ease-out}
+html:not(.calm) :is([data-theme=stop] .prompt,[data-theme=emoji] .prompt,.votes23 [aria-pressed=true],.palette [aria-pressed=true],.float23 .pin24,.pinGrid button:hover .pin24,#cheer23 button:hover .pin24){animation:pop24 .32s ease-out}
+html:not(.calm) :is(.sketch,.admin-badge,.review-progress){animation:swipe24 .23s ease-out}
+html:not(.calm) [data-theme=bomb] .mark24 .art{animation:shine24 .58s ease-in-out infinite}
+html:not(.calm) [data-theme=lightning] .mark24 span{animation-duration:.68s}
+}
+.sound24{background:#07194f;border:2px solid #040e32;color:#fff;padding:10px;border-radius:15px}
+.sound24>div{display:flex;gap:5px;margin:9px 0}
+.sound24 button{flex:1;min-width:0;padding:11px 2px;font:clamp(14px,4vw,18px) var(--face);border:2px solid #030e40;border-radius:11px;color:white;background:#265ab3;box-shadow:inset 0 2px #ffffff52,0 3px #061038}
+.sound24 button[aria-pressed=true]{background:linear-gradient(#ffea50,#ffa20b);color:#101645}
+.sound24 small{color:#c2e5ff}
+.sound24 .field{margin-bottom:0}

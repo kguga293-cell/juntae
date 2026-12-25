@@ -1,6 +1,6 @@
 'use strict';
 let fxBus,fxStamp={},fxSource;
-const foley=['pull','snap','blast','fuse','shuffle','pencil','clock'];
+const foley=['pull','snap','blast','fuse','shuffle','pencil','clock','watch0','watch1','watch2'];
 let burning=null,fusePending=false;
 function checkFuse(){
  const active=!document.hidden&&soundOn&&load('jt-volume',80)>0&&document.querySelector('dialog[open] #modalBody :is(.bomb-stage .bomb,[data-burning])');
@@ -13,13 +13,22 @@ function checkFuse(){
  bank.fuse.then(b=>{
   if(!b)return;
   const src=audioCtx.createBufferSource(),level=audioCtx.createGain();
-  src.buffer=b;src.loop=true;level.gain.value=0;
+  src.buffer=b;src.playbackRate.value=[1,1.18,.88][style24()];src.loop=true;level.gain.value=0;
   level.gain.setTargetAtTime(.105,audioCtx.currentTime,.08);
   src.connect(level).connect(fxBus);src.start();burning={src,level};checkFuse()
  }).finally(()=>{fusePending=false})
 }
 document.addEventListener('visibilitychange',checkFuse);
+const soundStyles24=['Realista','Cartum','Digital'];
+function style24(){const n=load('jt-style',0);return [0,1,2].includes(n)?n:0}
+const palette24=[
+ {tap:['tap',1,.25],choose:['snap',1.55,.24],flip:['pull',1.06,.4],pass:['pull',1.45,.3],stop:['snap',.88,.34],open:['pull',1.15,.24],close:['snap',1.25,.2]},
+ {tap:['fx0',1.75,.18],choose:['fx3',1.9,.16],open:['fx0',1.34,.16],close:['fx0',.93,.14],pass:['fx1',1.52,.34]},
+ {tap:['tap',1.6,.22],choose:['watch2',1.75,.27],open:['watch2',1.3,.4],close:['watch2',.86,.31],stop:['watch2',.85,.38],go:['watch2',1.1,.41]}
+];
 const sounds={
+ fuse:['fuse',1,.16],erase:['pencil',.65,.28],stamp:['snap',.7,.46],seal:['snap',1.3,.28],send:['pull',1.74,.29],spark:['fx3',1.62,.2],pin:['fx0',1.51,.17],
+ pad0:['fx3',.68,.2],pad1:['fx3',.97,.2],pad2:['fx3',1.33,.2],pad3:['fx3',1.82,.2],
  pull:['pull',1,.42],snap:['snap',1,.38],shuffle:['shuffle',1,.34],blast:['blast',1,.62],
  tap:['tap',1,.24],open:['fx0',1.45,.095],close:['fx0',1.95,.07],flip:['fx1',1.15,.46],
  pass:['fx1',1.58,.34],paint:['pencil',1,.23],boom:['blast',1,.62],point:['fx3',1.78,.19],
@@ -54,14 +63,20 @@ function playCue(id,rate){
  if(['win','point','time','notice'].includes(id)&&Math.min(last('boom'),last('blast'))<1200)return;
  if(id==='shuffle')fxSource?.stop();
  fxStamp[id]=now;
- const [name,speed,gain]=sounds[id]||sounds.tap;
+ const mode=style24(),watch=id==='watchStart'||id==='watchStop';
+ const [name,speed,gain]=watch?['watch'+mode,id==='watchStop'?.83:1,.65]:palette24[mode][id]||sounds[id]||sounds.tap;
+ const factor=watch||palette24[mode][id]?1:[1,1.21,.84][mode];
  bank[name]?.then(b=>{
-  if(!b||!soundOn||document.hidden||performance.now()-now>420)return;
+  if(!b||!soundOn||document.hidden||performance.now()-now>($('#test24')?2000:420))return;
   if(['win','boom','miss','time'].includes(id))fxSource?.stop();
   const src=audioCtx.createBufferSource(),amp=audioCtx.createGain();
-  src.buffer=b;src.playbackRate.value=rate||speed*(['pull','snap','paint','pass'].includes(id)?.965+Math.random()*.07:1);
+  src.buffer=b;src.playbackRate.value=factor*(rate||speed*(['pull','snap','paint','pass'].includes(id)?.965+Math.random()*.07:1));
   amp.gain.value=gain;
-  src.connect(amp).connect(fxBus);
+  src.connect(amp);
+  if(mode===2&&!watch){
+    const filter=audioCtx.createBiquadFilter();filter.type='peaking';filter.frequency.value=1550;filter.Q.value=1.6;filter.gain.value=5;
+    amp.connect(filter).connect(fxBus)
+  }else amp.connect(fxBus);
   const delay=id==='blast'?.31:id==='snap'?Math.max(.035,.18-last('pull')/1000):0;
   src.start(audioCtx.currentTime+delay);
   if(['point','go','open','flip','shuffle'].includes(id))fxSource=src
@@ -90,7 +105,7 @@ function playCue(id,rate){
  const cue=playCue;
  document.addEventListener('pointerdown',e=>{
   if(soundOn)primeAudio();
-  if(e.target.matches('canvas.sketch'))cue('paint');
+  if(e.target.matches('canvas.sketch'))cue(document.querySelector('.palette [aria-label="Borracha"][aria-pressed=true]')?'erase':'paint');
   const b=e.target.closest('button:not(:disabled)');
   if(b&&!b.matches('.memory-pad,.playing-card'))move(b,[{scale:'1'},{scale:'.94'},{scale:'1'}],150)
  },true);
@@ -98,7 +113,22 @@ function playCue(id,rate){
  document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled||b.matches('#audioSet,.memory-pad'))return;
   const k=b.id+' '+b.textContent.trim();
-  if(b.matches('.playing-card'))cue('pull');
+  if(b.matches('[data-play24],#audioSet'))return;
+  if(b.matches('#startBlind,#onlineBlindStart,[data-replay]'))cue('watchStart');
+  else if(b.matches('#endBlind,#onlineBlindEnd'))cue('watchStop');
+  else if(b.matches('[data-pin]'))cue('pin',.94+(Number(b.dataset.pin)%8)*.115);
+  else if(b.matches('#more24,#gear,.game-card'))cue('open');
+  else if(b.matches('#closeModal,.close-btn'))cue('close');
+  else if(b.matches('#voteNow,#castVote,#revealImpostor,#closeSheet,#stopNow'))cue('stamp');
+  else if(b.matches('.votes23 button,#hideSecret'))cue('seal');
+  else if(b.matches('#passBomb,#spokenWord'))cue('pass');
+  else if(b.matches('#stuck,#giveUp,#lightningGiveUp'))cue('miss');
+  else if(b.matches('#correctWho,#correctMime,#markTimed,#spokenGuess,#doneTruth,#truthDone'))cue('point');
+  else if(b.matches('.clearInk,.palette button[aria-label="Borracha"]'))cue('erase');
+  else if(b.matches('.palette button,[id^=topic]'))cue('paint');
+  else if(b.matches('[id^=pick]'))cue('spark');
+  else if(b.form&&b.type==='submit')return;
+  else if(b.matches('.playing-card'))cue('pull');
   else if(b.closest('.deck-tabs'))cue('pass');
   else if(/reveal|secret|verdade|desafio|dica|revelar|ver palavra/i.test(k))cue('flip');
   else if(b.matches('[data-game],#gear,#accountBtn,#jtTV,#chooseMe,#bigFace,#playerBtn,#onlineNav,#onlineBtn,#togetherBtn,#demoEntry'))cue('open');
@@ -112,7 +142,9 @@ function playCue(id,rate){
   else cue('tap')
  },true);
  document.addEventListener('change',e=>{if(e.target.matches('select,input[type=checkbox],input[type=radio]')){cue('choose');pop(e.target)}});
- document.addEventListener('submit',()=>cue('choose'),true);
+ document.addEventListener('submit',e=>cue(e.target.matches('#stopForm,#onlineStop')?'stamp':'send'),true);
+ document.addEventListener('click',e=>{if(e.target.closest('summary'))cue(e.target.closest('details').open?'close':'open')},true);
+ document.addEventListener('input',e=>{if(e.target.type==='range')cue('tap',.84+Number(e.target.value)/125)},true);
  const lastNum=new WeakMap();
  function checkTimer(el){
   const n=Number(el.textContent);
