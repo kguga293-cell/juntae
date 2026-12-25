@@ -1,6 +1,6 @@
 'use strict';
 function secretHint(word) {
-  return rand(D.clues[word] || ['Pense no que isso lembra no seu dia a dia.']);
+  return chooseUnique(D.clues[word] || ['Pense no que isso lembra no seu dia a dia.']);
 }
 function hintPanel(hint) {
   return '<aside class="secret-tip"><img src="assets-glyphs-impostor.png?v=4" alt=""><div><strong>SUA PISTA</strong>'+esc(hint)+'</div></aside>';
@@ -122,10 +122,10 @@ function localLap(id){
    };
    if(id==='truth'){
      setBody(turn(p,progress)+round('SUA VEZ','Verdade ou desafio?')+controls(btn('truth','Verdade','secondary'),btn('dare','Desafio')));
-     for(const type of ['truth','dare'])on(type,()=>{
+     for(const type of ['truth','dare'])on(type,function redraw(){
        const text=chooseUnique(D.truth[s.settings.level][type]);
        setBody(turn(p,progress)+round(type==='truth'?'RESPONDA':'DESAFIO',text,'',true)+controls(btn('skipTruth','Pular','ghost'),btn('doneTruth','Concluído')));
-       on('skipTruth',()=>saveTurn(text,true));on('doneTruth',()=>saveTurn(text));
+       joker(p,redraw);on('skipTruth',()=>saveTurn(text,true));on('doneTruth',()=>saveTurn(text));
      });
    }else{
      const cat=chooseUnique(D.categories);
@@ -141,26 +141,27 @@ function localLap(id){
 }
 function localLightning(){
  const s=gameState,category=chooseUnique(D.categories),used=new Set();
- let players=[...s.players];
+ let players=[...s.players];const lives=new Map(players.map(p=>[p.id,2]));
  function lap(){
    const rows=[];let index=0;
    function take(){
      cleanTimers();
      if(index===players.length){
        localSheet(rows,accepted=>{
-         const keep=players.filter(p=>accepted.some(r=>r.id===p.id));
+         for(const p of players)if(!accepted.some(r=>r.id===p.id))lives.set(p.id,lives.get(p.id)-1);
+         const keep=players.filter(p=>lives.get(p.id)>0);
          accepted.forEach(r=>used.add(r.key));
          if(keep.length<=1){
            if(keep.length)points(keep[0],2);
            recordRound();finish(keep.length?'Vencedor: '+keep[0].name:'Empate','Categoria: '+category,localLightning);return;
          }
          players=keep;
-         setBody(round('RODADA ENCERRADA','Continuam no jogo','<p>'+esc(players.map(p=>p.name).join(', '))+'</p>',true)+controls(btn('lapNext','Próxima rodada')));
+         setBody(round('RODADA ENCERRADA','Continuam no jogo','<p>'+esc(players.map(p=>p.name+' ♥'+lives.get(p.id)).join(', '))+'</p>',true)+controls(btn('lapNext','Próxima rodada')));
          on('lapNext',lap);
        },[],category);return;
      }
      const p=players[index];
-     setBody(turn(p,(index+1)+' de '+players.length)+round('CATEGORIA',category)+timerHTML+'<form id="wordForm"><input class="textinput" id="wordInput" maxlength="60" autocomplete="off" placeholder="Digite a palavra" required>'+controls('<button class="primary">Enviar</button>','<button id="giveUp" type="button" class="danger">Travei!</button>')+'</form><p>Já usadas: '+esc([...used,...rows.map(r=>r.key)].filter(Boolean).join(', ')||'nenhuma')+'</p>');
+     setBody(turn(p,'❤️'.repeat(lives.get(p.id)))+round('CATEGORIA',category)+timerHTML+'<form id="wordForm"><input class="textinput" id="wordInput" maxlength="60" autocomplete="off" placeholder="Digite a palavra" required>'+controls('<button class="primary">Enviar</button>','<button id="giveUp" type="button" class="danger">Travei!</button>')+'</form><p>Já usadas: '+esc([...used,...rows.map(r=>r.key)].filter(Boolean).join(', ')||'nenhuma')+'</p>');
      const submit=text=>{
        cleanTimers();
        const key=text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
@@ -172,7 +173,7 @@ function localLightning(){
    }
    take();
  }
- checkpoint();setBody(round('CATEGORIA',category,'<p>Cada pessoa envia uma palavra. A conferência vem depois da volta completa.</p>')+controls(btn('startLightning','Começar')));on('startLightning',lap);
+ checkpoint();setBody(round('CATEGORIA',category,'<p>Duas vidas. Repetiu ou travou? Perde uma vida.</p>')+controls(btn('startLightning','Começar')));on('startLightning',lap);
 }
 function localTimed(mime){
  const s=gameState;
@@ -226,7 +227,7 @@ function localBomb(){
      localSheet(rows,()=>{
        const winners=s.players.filter(p=>p.id!==loser.id&&!rows.some(r=>r.id===p.id&&!r.ok));
        winners.forEach(p=>points(p,1));recordRound();
-       finish('Resultado da rodada',loser.name+' ficou com a bomba. '+(winners.length?'Ganharam 1 ponto: '+winners.map(p=>p.name).join(', ')+'.':'Ninguém pontuou.'),localBomb);
+       finish('💥 BOOM!',loser.name+' ficou com a bomba. '+(winners.length?'Ganharam 1 ponto: '+winners.map(p=>p.name).join(', ')+'.':'Ninguém pontuou.'),localBomb);
      },[],loser.name+' ficou com a bomba. Quem teve resposta recusada não pontua.');
    },s.settings.duration*(400+Math.random()*600));
  });

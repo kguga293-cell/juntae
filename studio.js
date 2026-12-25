@@ -9,7 +9,7 @@ const localOptions={
  emoji:['duration','Tempo para adivinhar',[15,30,45,60],45],
  stop:['duration','Tempo da rodada',[60,90,120],90],
  bomb:['duration','Duração máxima secreta',[20,40,60],40],
- lightning:['duration','Tempo por jogador',[5,8,12],8],
+ lightning:['duration','Tempo por jogador',[5,8,12],5],
  blind:['target','Tempo-alvo',[5,10,15],10],
  cards:['deckSize','Tamanho do baralho',deckSizes,32]
 };
@@ -60,3 +60,4 @@ function preferences(){
  on('donePrefs',()=>{closeModal();toast('Configurações salvas!')})
 }
 displayPrefs();on('gear',preferences);on('accountBtn',profilePanel);on('mobileAccount',profilePanel);
+

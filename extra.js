@@ -1,7 +1,7 @@
 'use strict';
 window.GAME_DATA.games.splice(0,0,
 {id:'draw',name:'Desenho Maluco',emoji:'🎨',players:'2+ jogadores',min:2,kind:'classic',color:'#2ee8d7',dark:'#2553b5',rules:'O artista deve desenhar sem escrever. Quem acertar primeiro e o artista ganham um ponto cada. Em um celular, mostre o desenho ao grupo e marque quem acertou.'},
-{id:'emoji',name:'Batalha de Emojis',emoji:'😆',players:'2+ jogadores',min:2,kind:'classic',fast:true,color:'#ffb044',dark:'#e64475',rules:'Decifre o filme, a música ou a expressão antes do fim do tempo. O primeiro a acertar ganha 1 ponto. Em um celular, todos falam e o grupo marca o vencedor.'});
+{id:'emoji',name:'Batalha de Emojis',emoji:'😆',players:'2+ jogadores',min:2,kind:'classic',fast:true,color:'#ffb044',dark:'#e64475',rules:'Decifre o filme, a música ou a expressão antes do fim do tempo. Escolha entre quatro respostas. O primeiro a acertar ganha 2 pontos. Em um celular, todos falam e o grupo marca o vencedor.'});
 const portraits=['Raposa','Axolote','Panda','Juntaê','Leão','Gata','Sapo','Robô','Papagaio','Panda vermelho','Astronauta','Tubarão','Girassol','Guaxinim','Dragão','Abelha','Dinossauro','Alien','Pinguim','Coelha'];
 function portrait(i=0){
  i=Number.isInteger(i)&&i>=0&&i<20?i:0;
@@ -58,14 +58,19 @@ function drawBoard(lines,sendLines){
  c.style.touchAction='none';c.onpointerdown=e=>{if(current)return;c.setPointerCapture(e.pointerId);current=[color];lines.push(current);dot(e)};c.onpointermove=dot;c.onlostpointercapture=c.onpointercancel=()=>{current=null}
 }
 function couchGame(id){
- const s=gameState,p=current(),drawing=id==='draw',item=drawing?['Desenhe',null,chooseUnique(drawTopics)]:chooseUnique(riddles);
+ const s=gameState,p=current(),drawing=id==='draw',item=drawing?['Desenhe',null,'']:chooseUnique(riddles);
  const reveal=()=>{cleanTimers();setBody(round('RESPOSTA',item[2].split('|')[0])+'<p>Quem acertou primeiro?</p>'+controls(...s.players.filter(x=>!drawing||x!==p).map(x=>btn('correct'+s.players.indexOf(x),esc(x.name),'secondary')),btn('nobody','Ninguém','ghost')));
- function end(w){if(w){points(w,1);if(drawing)points(p,1)}recordRound();nextPlayer();finish(w?'Acertou!':'Fim da vez',w?w.name+(drawing?' e '+p.name+' ganharam 1 ponto cada.':' ganhou 1 ponto.'):'Ninguém pontuou.',()=>couchGame(id))}
+ function end(w){if(w){points(w,drawing?1:2);if(drawing)points(p,1)}recordRound();nextPlayer();finish(w?'Acertou!':'Fim da vez',w?w.name+(drawing?' e '+p.name+' ganharam 1 ponto cada.':' ganhou 2 pontos.'):'Ninguém pontuou.',()=>couchGame(id))}
  s.players.forEach((w,i)=>on('correct'+i,()=>end(w)));on('nobody',()=>end(null))};
  function go(){setBody((drawing?turn(p,'Desenhe sem escrever'):round(item[0],item[1]))+timerHTML+(drawing?board(true):'')+controls(btn('revealIt','Revelar resposta')));if(drawing)drawBoard([]);on('revealIt',reveal);countdown(s.settings.duration||(drawing?90:45),reveal)}
- if(!drawing)return go();
+ if(!drawing){
+   const choices=emojiChoices(item);
+   setBody(round(item[0],item[1],'<p>Digam a resposta em voz alta!</p>')+timerHTML+'<div class="picks">'+choices.map((x,i)=>btn('pick'+i,esc(x),'secondary')).join('')+'</div>'+controls(btn('answerKey','Conferir resposta','ghost')));
+   choices.forEach((x,i)=>on('pick'+i,()=>{if(correct(item[2],x))reveal();else{$('#pick'+i).disabled=true;playCue('miss')}}));
+   on('answerKey',reveal);countdown(s.settings.duration,reveal);return
+ }
  setBody(turn(p,'Artista')+round('SÓ PARA O ARTISTA','Esconda a tela')+controls(btn('seeWord','Ver palavra')));
- on('seeWord',()=>{setBody(round('MEMORIZE',item[2])+controls(btn('drawGo','Ocultar e desenhar')));on('drawGo',go)})
+ on('seeWord',()=>{const picks=drawPicks();setBody(round('SÓ VOCÊ PODE VER','Escolha o desenho')+controls(...picks.map((w,i)=>btn('topic'+i,esc(w),'secondary'))));picks.forEach((w,i)=>on('topic'+i,()=>{item[2]=w;go()}))})
 }
 function tvPair(){
  showModal('Modo TV','🌐','<div class="round-card"><span class="overline">TELA COMPARTILHADA</span><div class="prompt smallPrompt">Conecte sua sala</div><p>Crie a sala no celular. Em “Conectar uma TV”, veja o código de 12 caracteres e digite aqui.</p></div><form id="tvPair"><input class="textinput" id="tvPin" autocomplete="off" required maxlength="12" pattern="[A-Fa-f0-9]{12}" placeholder="Código de tela" aria-label="Código de tela"><p id="tvError" role="status"></p>'+controls(btn('tvConnect','Conectar TV'))+'</form>'+controls(btn('tvSim','Ver demonstração','secondary')));
