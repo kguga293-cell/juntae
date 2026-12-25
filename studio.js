@@ -1,5 +1,5 @@
 'use strict';
-const gear='<svg aria-hidden="true" viewBox="0 0 32 32" width="28" height="28"><g fill="#fff" stroke="#102657" stroke-linejoin="round" stroke-width="1.6"><path d="M13 1h6l1 4 3 1 4-1 3 5-3 3v5l3 3-3 6-4-2-3 2-1 4h-6l-1-4-3-2-4 2-3-6 3-3v-5l-3-3 3-5 4 1 3-1Z"/><circle cx="16" cy="16" r="5.5" fill="#2672dc"/></g></svg>';
+const gear='<i class="kit26 k7" aria-hidden="true"></i>';
 $('#gear').innerHTML=gear;
 const localOptions={
  truth:['level','Nível',[['leve','Leve'],['medio','Médio'],['intenso','Intenso']],'leve'],
@@ -35,7 +35,7 @@ function displayPrefs(){
 }
 function preferences(){
  const slider=(key,label,min,def)=>'<label class="meter" for="set-'+key+'"><span>'+label+'<output id="out-'+key+'"></output></span><input type="range" id="set-'+key+'" min="'+min+'" max="100" step="5" value="'+Number(load('jt-'+key,def))+'"></label>';
- showModal('Configurações','', '<section class="devicePrefs"><div class="switches"><button id="audioSet"></button></div>'+slider('volume','Volume dos efeitos',0,80)+'<div class="sound24"><b>Estilo dos efeitos</b><div>'+soundStyles24.map((x,i)=>'<button data-play24="'+i+'" aria-pressed="'+(i===style24())+'">'+x+'</button>').join('')+'</div><small>Toque para escolher e ouvir</small>'+select('test24','Testar som',[['watchStart','Cronômetro'],['pull','Puxar carta'],['snap','Virar carta'],['shuffle','Embaralhar'],['boom','Explosão'],['fuse','Pavio'],['paint','Desenho'],['erase','Borracha'],['point','Acerto'],['miss','Erro'],['win','Vitória'],['time','Fim do tempo'],['tick','Contagem'],['pin','Reação'],['open','Abrir menu'],['close','Fechar menu'],['stamp','Votação'],['tap','Botão'],['pass','Passar vez'],['send','Enviar resposta'],['pad1','Memória']])+'</div>'+slider('light','Brilho do jogo',40,100)+'<div class="switches"><button id="motionSet"></button></div><div class="jtMenu"><button id="jtTV"><i class="tvIcon"></i>Modo TV</button></div></section>'+controls(btn('restorePrefs','Restaurar','ghost'),btn('donePrefs','Pronto')));
+ showModal('Configurações','', '<section class="devicePrefs"><div class="switches"><button id="audioSet"></button></div>'+slider('volume','Volume dos efeitos',0,80)+'<div class="sound24"><b>Estilo dos efeitos</b><div>'+soundStyles24.map((x,i)=>'<button data-play24="'+i+'" aria-pressed="'+(i===style24())+'">'+x+'</button>').join('')+'</div><small>Toque para escolher e ouvir</small>'+select('test24','Testar som',[['tap','Clique suave'],['watchStart','Cronômetro'],['pull','Puxar carta'],['snap','Virar carta'],['shuffle','Embaralhar'],['boom','Explosão'],['fuse','Pavio'],['paint','Desenho'],['erase','Borracha'],['point','Acerto'],['miss','Erro'],['win','Vitória'],['time','Fim do tempo'],['tick','Contagem'],['pin','Reação'],['open','Abrir menu'],['close','Fechar menu'],['stamp','Votação'],['pass','Passar vez'],['send','Enviar resposta'],['pad1','Memória'] ])+'<button id="soundDemo26"><span aria-hidden="true">▶</span> Ouvir sequência · 7 s</button></div>'+slider('light','Brilho do jogo',40,100)+'<div class="switches"><button id="motionSet"></button></div><div class="jtMenu"><button id="jtTV"><i class="kit26 k8" aria-hidden="true"></i>Modo TV</button></div></section>'+controls(btn('restorePrefs','Restaurar','ghost'),btn('donePrefs','Pronto')));
  $('#modalIcon').innerHTML=gear;
  function refresh(){
   for(const [id,label,v] of [['audioSet','Som',soundOn],['motionSet','Animações',!load('jt-reduce',false)]]){
@@ -51,10 +51,23 @@ function preferences(){
  for(const key of ['volume','light']){
   const input=$('#set-'+key);
   input.oninput=()=>{save('jt-'+key,Number(input.value));syncAudio();refresh()};
-  if(key==='volume')input.onchange=()=>{if(soundOn)playCue('tap')}
+  if(key==='volume')input.onchange=()=>{reset26();if(soundOn)playCue('tap')}
  }
- function audio(v){soundOn=v;syncAudio();localStorage.setItem('jt-sound',v?'on':'off');if(v)playCue('tap')}
+ function audio(v){reset26();soundOn=v;syncAudio();localStorage.setItem('jt-sound',v?'on':'off');if(v)playCue('tap')}
+ let preview26;
+ const reset26=()=>{if(preview26){preview26.pause();preview26.currentTime=0}if($('#soundDemo26'))$('#soundDemo26').textContent='▶ Ouvir sequência · 7 s'};
+ modal.addEventListener('close',reset26,{once:true});
+ new MutationObserver(function(_,observer){if(!body.querySelector('#soundDemo26')||!document.contains(demoButton)){reset26();observer.disconnect()}}).observe(body,{childList:true});
+ const demoButton=$('#soundDemo26');
+ demoButton.onclick=()=>{
+  if(!soundOn||!load('jt-volume',80))return toast('Ative o som e aumente o volume para ouvir.');
+  if(preview26&&!preview26.paused)return reset26();
+  preview26??=new Audio('Juntae-Nova-Previa.mp3');
+  preview26.volume=load('jt-volume',80)/100*.5;preview26.onended=reset26;
+  demoButton.textContent='■ Parar prévia';preview26.play().catch(()=>{reset26();toast('Não foi possível tocar a prévia.')});
+ };
  $$('[data-play24]').forEach((b,i)=>b.onclick=()=>{
+   reset26();
    save('jt-style',i);$$('[data-play24]').forEach(x=>x.setAttribute('aria-pressed',x===b));
    if(!soundOn||!load('jt-volume',80)){toast('Ative o som e aumente o volume para ouvir.');return}
    const key=val('test24');delete fxStamp[key];delete fxStamp.blast;delete fxStamp.boom;playCue(key)

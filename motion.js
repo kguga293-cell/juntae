@@ -1,6 +1,6 @@
 'use strict';
 let fxBus,fxStamp={},fxSource;
-const foley=['pull','snap','blast','fuse','shuffle','pencil','clock','watch0','watch1','watch2'];
+const foley=['soft','deck','take','impact','down','pull','snap','blast','fuse','shuffle','pencil','clock','watch0','watch1','watch2'];
 let burning=null,fusePending=false;
 function checkFuse(){
  const active=!document.hidden&&soundOn&&load('jt-volume',80)>0&&document.querySelector('dialog[open] #modalBody :is(.bomb-stage .bomb,[data-burning])');
@@ -14,11 +14,24 @@ function checkFuse(){
   if(!b)return;
   const src=audioCtx.createBufferSource(),level=audioCtx.createGain();
   src.buffer=b;src.playbackRate.value=[1,1.18,.88][style24()];src.loop=true;level.gain.value=0;
-  level.gain.setTargetAtTime(.105,audioCtx.currentTime,.08);
+  level.gain.setTargetAtTime(.067,audioCtx.currentTime,.08);
   src.connect(level).connect(fxBus);src.start();burning={src,level};checkFuse()
  }).finally(()=>{fusePending=false})
 }
 document.addEventListener('visibilitychange',checkFuse);
+const tactile26={
+ tap:['soft',1,.075],choose:['soft',1.11,.084],open:['soft',.91,.097],close:['soft',.81,.073],notice:['soft',1.22,.048],
+ seal:['soft',.96,.102],stamp:['down',.86,.135],stop:['soft',.79,.115],send:['soft',1.16,.08],
+ pull:['take',1,.24],snap:['down',1,.16],flip:['take',1.13,.19],pass:['take',1.32,.115],
+ shuffle:['deck',1,.29],blast:['impact',1,.4],boom:['impact',1,.4]
+};
+let deck26;
+function quietDeck26(){
+ if(!deck26)return;
+ const {source,volume}=deck26;deck26=null;
+ volume.gain.setTargetAtTime(0,audioCtx.currentTime,.025);source.stop(audioCtx.currentTime+.12)
+}
+document.querySelector('#modal').addEventListener('close',quietDeck26);
 const soundStyles24=['Realista','Cartum','Digital'];
 function style24(){const n=load('jt-style',0);return [0,1,2].includes(n)?n:0}
 const palette24=[
@@ -33,7 +46,7 @@ const sounds={
  tap:['tap',1,.24],open:['fx0',1.45,.095],close:['fx0',1.95,.07],flip:['fx1',1.15,.46],
  pass:['fx1',1.58,.34],paint:['pencil',1,.23],boom:['blast',1,.62],point:['fx3',1.78,.19],
  win:['win',1,.42],time:['time',1,.31],miss:['fx0',.74,.12],go:['fx3',1.28,.16],
- tick:['clock',1,.27],choose:['tap',1.32,.27],stop:['tap',.64,.37],notice:['fx0',1.72,.085]
+ tick:['clock',1,.18],choose:['tap',1.32,.27],stop:['tap',.64,.37],notice:['fx0',1.72,.085]
 };
 function syncAudio(){
  checkFuse();
@@ -62,24 +75,29 @@ function playCue(id,rate){
  if(['boom','blast'].includes(id)&&Math.min(last('boom'),last('blast'))<950)return;
  if(['win','point','time','notice'].includes(id)&&Math.min(last('boom'),last('blast'))<1200)return;
  if(id==='shuffle')fxSource?.stop();
+ if(['shuffle','pull','snap','boom','blast','close'].includes(id))quietDeck26();
+ if(id==='snap'&&last('pull')<320&&!$('#test24'))return;
+ if(id==='notice'&&Math.min(last('choose'),last('tap'),last('send'),last('pull'),last('pass'))<750)return;
  fxStamp[id]=now;
  const mode=style24(),watch=id==='watchStart'||id==='watchStop';
- const [name,speed,gain]=watch?['watch'+mode,id==='watchStop'?.83:1,.65]:palette24[mode][id]||sounds[id]||sounds.tap;
- const factor=watch||palette24[mode][id]?1:[1,1.21,.84][mode];
+ const [name,speed,gain]=watch?['watch'+mode,id==='watchStop'?.83:1,.38]:tactile26[id]||palette24[mode][id]||sounds[id]||sounds.tap;
+ const factor=watch?1:tactile26[id]?[1,1.09,.96][mode]:palette24[mode][id]?1:[1,1.21,.84][mode];
  bank[name]?.then(b=>{
+  if(id==='shuffle'&&(!modal.open||Math.min(last('pull'),last('snap'),last('blast'))<performance.now()-now))return;
   if(!b||!soundOn||document.hidden||performance.now()-now>($('#test24')?2000:420))return;
   if(['win','boom','miss','time'].includes(id))fxSource?.stop();
   const src=audioCtx.createBufferSource(),amp=audioCtx.createGain();
   src.buffer=b;src.playbackRate.value=factor*(rate||speed*(['pull','snap','paint','pass'].includes(id)?.965+Math.random()*.07:1));
-  amp.gain.value=gain;
+  amp.gain.value=tactile26[id]||watch?gain:gain*.72;
   src.connect(amp);
-  if(mode===2&&!watch){
+  if(mode===2&&!watch&&!tactile26[id]){
     const filter=audioCtx.createBiquadFilter();filter.type='peaking';filter.frequency.value=1550;filter.Q.value=1.6;filter.gain.value=5;
     amp.connect(filter).connect(fxBus)
   }else amp.connect(fxBus);
   const delay=id==='blast'?.31:id==='snap'?Math.max(.035,.18-last('pull')/1000):0;
   src.start(audioCtx.currentTime+delay);
-  if(['point','go','open','flip','shuffle'].includes(id))fxSource=src
+  if(id==='shuffle')deck26={source:src,volume:amp};
+  if(['point','go','open','flip'].includes(id))fxSource=src
  }).catch(()=>{})
 }
 (()=>{
@@ -114,6 +132,7 @@ function playCue(id,rate){
   const b=e.target.closest('button');if(!b||b.disabled||b.matches('#audioSet,.memory-pad'))return;
   const k=b.id+' '+b.textContent.trim();
   if(b.matches('[data-play24],#audioSet'))return;
+  if(b.matches('#soundDemo26'))return;
   if(b.matches('#startBlind,#onlineBlindStart,[data-replay]'))cue('watchStart');
   else if(b.matches('#endBlind,#onlineBlindEnd'))cue('watchStop');
   else if(b.matches('[data-pin]'))cue('pin',.94+(Number(b.dataset.pin)%8)*.115);
@@ -144,7 +163,7 @@ function playCue(id,rate){
  document.addEventListener('change',e=>{if(e.target.matches('select,input[type=checkbox],input[type=radio]')){cue('choose');pop(e.target)}});
  document.addEventListener('submit',e=>cue(e.target.matches('#stopForm,#onlineStop')?'stamp':'send'),true);
  document.addEventListener('click',e=>{if(e.target.closest('summary'))cue(e.target.closest('details').open?'close':'open')},true);
- document.addEventListener('input',e=>{if(e.target.type==='range')cue('tap',.84+Number(e.target.value)/125)},true);
+ document.addEventListener('input',e=>{if(e.target.type==='range'&&performance.now()-(fxStamp.tap||0)>190)cue('tap',.87+Number(e.target.value)/380)},true);
  const lastNum=new WeakMap();
  function checkTimer(el){
   const n=Number(el.textContent);

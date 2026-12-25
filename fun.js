@@ -21,7 +21,7 @@ function guide(g){
 function joker(p,fn){
  const used=gameState.jokers??=[];
  if(used.includes(p.id))return;
- $('#skipTruth').closest('.controls').insertAdjacentHTML('beforebegin',btn('redrawTruth','🃏 Trocar · 1 vez','secondary'));
+ $('#skipTruth').closest('.controls').insertAdjacentHTML('beforebegin',btn('redrawTruth','Trocar · 1 vez','secondary'));
  on('redrawTruth',()=>{used.push(p.id);fn()})
 }
 function avatarVotes(id,players){
@@ -114,7 +114,7 @@ new MutationObserver(()=>{
  const loss=tag.textContent==='DERROTA'||(tag.textContent==='RESULTADO'&&/incorreta|explod|boom|errou|^0 acerto|fim da vez|ninguém/i.test(title));
  const neutral=tag.textContent==='PLACAR'||/anulada|pulada|empate|esgotado/i.test(title);
  card.classList.add('podium23',loss?'lost23':neutral?'tie23':'won23');
- tag.insertAdjacentHTML('beforebegin','<div aria-hidden="true" class="medal23">'+(loss?'💥':neutral?'⏱️':'🏆')+'</div>')
+ tag.insertAdjacentHTML('beforebegin','<div aria-hidden="true" class="medal23">'+'<i class="kit26 k'+(loss?2:neutral?10:0)+'"></i>'+'</div>')
 }).observe(body,{childList:true});
 
 function watch24(target,t=null){
@@ -162,3 +162,31 @@ function stage24(){
  if(target.matches('.round-card')&&!target.querySelector('.bomb,.memory-grid'))target.prepend(art);
  else if(!body.querySelector('.sketch,.memory-grid,.bomb,.roulette'))target.before(art);
 }
+
+function ask26(title,label,message){
+ return new Promise(resolve=>{
+  const d=document.createElement('dialog');
+  d.className='prompt26';d.setAttribute('aria-labelledby','question26');
+  d.innerHTML='<header><i class="kit26 k9" aria-hidden="true"></i><h2 id="question26">'+esc(title)+'</h2></header><p>'+esc(message)+'</p><div class="controls"><button class="secondary" autofocus>Cancelar</button><button class="danger">'+esc(label)+'</button></div>';
+  const cancel=()=>d.close('cancel');
+  d.querySelector('.secondary').onclick=cancel;
+  d.querySelector('.danger').onclick=()=>d.close('confirm');
+  modal.addEventListener('close',cancel,{once:true});
+  d.onclose=()=>{modal.removeEventListener('close',cancel);d.remove();resolve(d.returnValue==='confirm')};
+  document.body.append(d);d.showModal();playCue('open')
+ })
+}
+new MutationObserver(()=>{
+ for(const line of body.querySelectorAll('.hearts23,.turn span,.round-card .prompt,.overline')){
+  if(!/[❤💥💣]/u.test(line.textContent))continue;
+  for(const n of [...line.childNodes]){
+   if(n.nodeType!==3)continue;
+   const pieces=n.textContent.split(/(❤️?|💥|💣)/u);
+   if(pieces.length===1)continue;
+   n.replaceWith(...pieces.map((x,i)=>{
+    if(i%2===0)return x;
+    const icon=document.createElement('i');icon.className='kit26 in26 k'+(x==='💥'?2:x==='💣'?1:6);icon.setAttribute('aria-label',x);return icon
+   }))
+  }
+ }
+}).observe(body,{childList:true});
