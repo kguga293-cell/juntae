@@ -141,5 +141,20 @@ function gallery34(items){
  $$('.gallery34 canvas').forEach((c,i)=>paint(c,unpackInk(items[items.length-1-i].ink)))
 }
 function fire34(){
- return '<div class="bomb" aria-label="Bomba acesa"><svg aria-hidden="true" viewBox="0 0 100 100"><path d="M51 28 Q61 5 82 15" stroke="#411324" stroke-width="6" fill="none"/><path d="M51 28 Q61 5 82 15" stroke="#ffb33b" stroke-width="3" stroke-dasharray="3 2" fill="none"/><g class="spark34"><circle cx="82" cy="15" r="6" fill="#fffdd9"/><path d="M91 11l6 -3M88 6l2 -5M90 21l5 3M76 7l-3 -5" stroke="#ffda24" stroke-width="3" stroke-linecap="round"/></g></svg></div>'
+ return '<div class="bomb" role="img" aria-label="Bomba armada"></div>'
+}
+function fuse40(){
+ return '<div class="fuse40" aria-label="Pavio queimando"><div class="wick40"></div><div class="tip40"><svg viewBox="0 0 56 62" aria-hidden="true"><path d="M26 57L12 51 5 38 10 22 16 29 20 18 17 4 30 10 39 24 46 15 51 34 48 47 39 55Z" stroke="#0e0922" stroke-linejoin="round" stroke-width="5" fill="#ff4324"/><path d="M27 54L15 45 13 34 20 38 28 18 34 27 35 37 42 31 42 42 36 50Z" fill="#ffb400"/><path d="M28 55L19 46 26 40 28 31 35 43 34 49Z" fill="#fff988"/><path d="M28 51L23 46 29 41 32 47Z" fill="white"/></svg><b></b><b></b><b></b></div></div>'
+}
+// Recompute from the original ignition time even when a new player gets the phone.
+function burn40(fuse,clock){
+ const el=body.querySelector('.fuse40');if(!el||!fuse)return;
+ function update(){
+  if(!el.isConnected)return;
+  const left=Math.max(0,Math.min(1,(fuse.end-clock())/fuse.ms));
+  el.style.setProperty('--left40',(left*100).toFixed(3)+'%');
+  if(left<=.18&&!el.classList.contains('last40'))el.classList.add('last40');
+  if(left>0)requestAnimationFrame(update)
+ }
+ update()
 }

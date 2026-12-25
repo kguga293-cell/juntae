@@ -216,11 +216,11 @@ function localBomb(){
  const s=gameState,rows=[];s.i=0;checkpoint();
  setBody(turn(current(),'Preparem-se')+round('BOMBA RELÓGIO','Passe rápido!','<p>A conferência só começa depois da explosão.</p>',true)+controls(btn('armBomb','Armar bomba','danger')));
  on('armBomb',()=>{
-   cleanTimers();
+   cleanTimers();const ms=s.settings.duration*(400+Math.random()*600),fuse={ms,end:performance.now()+ms};
    function draw(){
      const text=chooseUnique(D.bomb);
-     setBody(turn(current(),'Passe rápido!')+'<div class="round-card bomb-stage"><div class="bomb">💣</div><div class="prompt smallPrompt">'+esc(text)+'</div></div>'+controls(btn('passBomb','Respondi! Passar','danger')));
-     on('passBomb',()=>{rows.push({id:current().id,text});nextPlayer();draw()});
+     setBody(turn(current(),'Passe rápido!')+'<div class="round-card bomb-stage">'+fire34()+'<div class="prompt smallPrompt">'+esc(text)+'</div>'+fuse40()+'</div>'+controls(btn('passBomb','Respondi! Passar','danger')));
+     burn40(fuse,()=>performance.now());on('passBomb',()=>{if(performance.now()>=fuse.end)return;rows.push({id:current().id,text});nextPlayer();draw()});
    }
    draw();later(()=>{
      playCue('boom');const loser=current();
@@ -229,7 +229,7 @@ function localBomb(){
        winners.forEach(p=>points(p,1));recordRound();
        finish('💥 BOOM!',loser.name+' ficou com a bomba. '+(winners.length?'Ganharam 1 ponto: '+winners.map(p=>p.name).join(', ')+'.':'Ninguém pontuou.'),localBomb);
      },[],loser.name+' ficou com a bomba. Quem teve resposta recusada não pontua.');
-   },s.settings.duration*(400+Math.random()*600));
+   },Math.max(0,fuse.end-performance.now()));
  });
 }
 

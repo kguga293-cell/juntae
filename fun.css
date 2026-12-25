@@ -29,8 +29,6 @@
 .podium23 .medal23{font-size:60px;line-height:1.15;animation:medalIn .42s cubic-bezier(.2,1.6,.5,1);filter:drop-shadow(0 4px 0 #09134b)}
 #modal .podium23 .overline{display:inline-block;background:#07103d;border-radius:20px;color:#fff;padding:5px 14px;margin:7px 0}
 @keyframes medalIn{from{transform:scale(.3) rotate(-32deg)}}
-#modalBody:has([data-burning],.bomb) .round-card:after{content:'';display:block;height:7px;border-radius:12px;margin:14px auto 2px;width:80%;background:repeating-linear-gradient(115deg,#ff4d18 0 8px,#ffd839 8px 16px,#fffbc7 16px 22px);animation:fuse23 .45s linear infinite}
-@keyframes fuse23{to{background-position:48px 0}}
 .calm :is(.float23,.medal23),.calm #modalBody .round-card:after{animation:none!important}
 @media(prefers-reduced-motion:reduce){.float23,.medal23,#modalBody .round-card:after{animation:none!important}}
 #modal .matchMore{margin:10px 0;text-align:center;color:#cde6ff;font-weight:800}

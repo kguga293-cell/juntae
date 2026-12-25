@@ -20,14 +20,12 @@
 #modalBody button.memory-pad{opacity:1;position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(160deg,#fff6,transparent 40%),linear-gradient(169deg,transparent 49%,#0d153125 50%),var(--pad);border:4px solid #06112d;box-shadow:inset 0 5px #ffffff80,inset 0 -8px #03073550,0 7px #081135,0 10px #06083077;filter:saturate(1.3) brightness(.81);color:#ffffffc7;font-size:35px;transition:box-shadow .08s,filter .08s,transform .08s}
 #modalBody button.memory-pad.lit{z-index:2;outline:3px solid white;color:white;box-shadow:inset 0 0 18px 5px #fff9,0 3px #06112d,0 0 20px 6px var(--pad);filter:brightness(1.18) saturate(1.45);transform:translateY(4px)}
 #modalBody .bomb{position:relative;isolation:isolate}
-#modalBody .bomb:after{content:"";position:absolute;left:calc(50% + min(4vh,28px));top:1%;width:30px;height:30px;clip-path:polygon(48% 0,60% 33%,92% 9%,72% 43%,100% 54%,66% 63%,73% 100%,49% 73%,19% 95%,28% 65%,0 43%,36% 40%);background:radial-gradient(white 15%,#ffed44 42%,#ff6504 67%);transform-origin:40% 70%;pointer-events:none}
 #modalBody[data-theme=bomb] .podium23{position:relative;isolation:isolate}
 #modalBody[data-theme=bomb] .podium23:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-conic-gradient(#ffdf37 0 9deg,#ff730c 10deg 20deg);clip-path:polygon(3% 16%,37% 27%,47% 0,61% 24%,95% 4%,82% 39%,100% 52%,75% 69%,92% 97%,56% 81%,41% 100%,29% 74%,0 93%,17% 59%,0 44%,22% 38%);opacity:0}
 @media(prefers-reduced-motion:no-preference){
  html:not(.calm) #modalBody .face34{animation:unmask34 .62s cubic-bezier(.19,1.4,.46,1) both}
  html:not(.calm) #modalBody:has(.reveal34) .podium23 p{animation:unmask34 .46s .32s both}
  html:not(.calm) #modalBody .reveal34 .votesTotal34{animation:unmask34 .45s .52s both}
- html:not(.calm) #modalBody .bomb:after{animation:spark34 .33s infinite alternate}
  html:not(.calm) #modalBody[data-theme=bomb] .podium23:after{animation:burst34 .8s ease-out both}
  html:not(.calm) #modalBody[data-theme=bomb] .podium23 .medal23{animation:unmask34 .45s ease-out}
  html:not(.calm) .deal34 .deck:not([hidden]) .playing-card{animation:deal34 .35s calc(var(--deal34)*45ms) cubic-bezier(.2,.88,.36,1.13) backwards}
@@ -36,13 +34,40 @@
 @keyframes unmask34{0%{opacity:0;transform:perspective(400px) rotateY(90deg) scale(.55)}65%{opacity:1;transform:perspective(400px) rotateY(-12deg) scale(1.05)}100%{opacity:1;transform:none}}
 @keyframes deal34{from{opacity:0;transform:translate(-75%,-90%) rotate(-32deg) scale(.58)}to{opacity:1;transform:none}}
 @keyframes beam34{from{translate:-100%}to{translate:100%}}
-@keyframes spark34{0%{transform:rotate(-14deg) scale(.6)}55%{transform:rotate(32deg) translate(1px,-5px) scale(1.25)}100%{transform:rotate(78deg) scale(.85)}}
 @keyframes burst34{0%{opacity:0;transform:scale(.05)}24%{opacity:.93}100%{opacity:0;transform:scale(1.45) rotate(9deg)}}
-#modalBody .bomb svg{position:absolute;height:100%;width:auto;top:0;left:50%;translate:-50% 0;pointer-events:none;filter:drop-shadow(0 1px 2px #ff6300)}
-#modalBody .bomb .spark34{transform-origin:82px 15px}
-#modalBody .bomb:after{left:calc(50% + clamp(7px,5vh,26px));top:4%}
 #modalBody[data-theme=friends]:has(.face34) .mark24{display:none}
-@media(prefers-reduced-motion:no-preference){
- html:not(.calm) #modalBody .spark34{animation:ember34 .42s infinite alternate ease-in-out}
+#modalBody .bomb::before,#modalBody .bomb-idle::before{background:url(bomba40.webp) center / contain no-repeat!important;aspect-ratio:1}
+#modalBody .bomb::after{content:none}
+#modalBody .round-card:has(.fuse40){overflow:visible}
+.fuse40{
+ --left40:100%;position:relative;isolation:isolate;pointer-events:none;
+ margin:36px auto 7px;width:84%;height:18px;box-sizing:border-box;
+ border:3px solid #090720;border-radius:7px;
+ background:repeating-linear-gradient(116deg,#37243f 0 5px,#221934 6px 9px);
+ box-shadow:inset 0 3px #110d27,0 3px #060c35,0 5px #ffffff25
 }
-@keyframes ember34{from{transform:scale(.71) rotate(-21deg)}to{transform:scale(1.15) rotate(14deg)}}
+.fuse40:before{
+ content:"";position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:16px;height:24px;
+ border:3px solid #090720;border-radius:5px;z-index:1;background:linear-gradient(#fffbc6 12%,#ffd61c 14% 46%,#f90 48% 73%,#ad3715 76%);box-shadow:0 2px #090720
+}
+.wick40{
+ position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--left40)) 0 0);
+ background:linear-gradient(#fff9 0 18%,transparent 20% 60%,#aa30088c 68%,#661803bb 100%),repeating-linear-gradient(117deg,#ffb30b 0 4px,#fff079 5px 9px,#d36308 10px 12px,#592021 13px 15px);
+ border-radius:4px
+}
+.tip40{position:absolute;z-index:2;left:var(--left40);top:50%;width:0;height:0;filter:drop-shadow(0 0 5px #ff6000)}
+.tip40 svg{position:absolute;left:-21px;bottom:-12px;width:42px;height:47px;transform-origin:50% 77%}
+.tip40 b{position:absolute;left:10px;top:-8px;background:#fff684;width:6px;height:6px;transform:rotate(42deg);box-shadow:0 0 0 2px #f60}
+.tip40 b:nth-of-type(2){left:-16px;top:-24px;width:4px;height:7px}
+.tip40 b:nth-of-type(3){left:19px;top:-19px;width:4px;height:4px}
+.last40 .wick40{filter:saturate(1.8) hue-rotate(-24deg)}
+.last40 .tip40{filter:drop-shadow(0 0 8px #ff3400)}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.calm) .tip40 svg{animation:flare40 .24s ease-in-out infinite alternate}
+ html:not(.calm) .tip40 b{animation:fly40 .66s ease-out infinite}
+ html:not(.calm) .tip40 b:nth-of-type(2){animation-delay:-.25s}
+ html:not(.calm) .tip40 b:nth-of-type(3){animation-delay:-.44s}
+ html:not(.calm) .last40 .tip40 svg{animation-duration:.12s}
+}
+@keyframes flare40{from{transform:rotate(-7deg) scale(.93,.92)}to{transform:rotate(9deg) scale(1.06,1.1)}}
+@keyframes fly40{from{transform:translate(0,0) rotate(45deg);opacity:1}to{transform:translate(8px,-19px) rotate(125deg) scale(.35);opacity:0}}
