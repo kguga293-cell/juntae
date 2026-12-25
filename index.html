@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#082b75"><meta name="description" content="Treze jogos de festa para competir, rir e jogar com amigos.">
+<title>Juntaê — Perto ou longe, a diversão nos reúne</title>
+<link rel="manifest" href="manifest.webmanifest?v=17"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Juntaê"><link rel="apple-touch-icon" href="assets-juntae-180.png"><link rel="icon" href="assets-juntae-64.png"><link rel="stylesheet" href="style.css">
+<script defer src="config.js"></script><script defer src="data.js?v=17"></script><script defer src="vendor-qr.js"></script><script defer src="extra.js?v=17"></script><script defer src="party.js?v=17"></script><script defer src="app.js?v=17"></script><script defer src="online.js?v=17"></script>
+<link rel="stylesheet" href="arcade.css?v=17"><link rel="stylesheet" href="flash.css?v=17"><link rel="stylesheet" href="extra.css?v=17"></head>
+<body>
+<header class="topbar">
+<button class="brand" id="brand" aria-label="Juntaê · Início"><img src="assets-juntae.webp" alt="Juntaê" fetchpriority="high"></button>
+<nav class="nav" aria-label="Navegação">
+<button data-page="home" class="active"><i class="glyph home"></i>Início</button>
+<button data-page="games"><i class="glyph pad"></i>Jogos</button>
+<button id="onlineNav"><i class="glyph globe"></i>Online</button>
+<button data-page="scores"><i class="glyph cup"></i>Placar</button>
+</nav>
+<div class="top-actions"><span id="statusText" hidden></span><button class="top-btn" id="playerBtn" aria-label="Gerenciar jogadores"><i class="glyph users"></i><strong id="playerCount">0</strong></button><button class="profile" id="accountBtn"><i class="glyph person"></i><span id="accountName">Entrar</span></button></div></header>
+<div class="shell">
+<main id="main">
+<section id="homeTop">
+<div class="hero">
+<div class="hero-text"><h1>Bora <em>jogar?</em></h1><p>Perto ou longe, a diversão nos reúne.</p>
+<div class="mode-buttons"><button class="primary big" id="randomBtn"><i class="glyph pad"></i>Um celular</button><button class="primary big" id="togetherBtn"><i class="glyph users"></i>Juntos</button><button class="secondary big" id="onlineBtn"><i class="glyph globe"></i>À distância</button></div></div>
+<div class="hero-art"><div class="hero-mascots"></div></div>
+</div>
+<div class="jtMenu"><button id="jtFace">Avatar</button><button id="jtTV"><i class="tvIcon"></i>Modo TV</button><button id="jtSound">Som</button></div>
+<button class="demo-entry" id="demoEntry"><i class="glyph users"></i> Simular sala online <span>JOGUE SÓ</span></button>
+<div class="sectionbar"><h2>Escolha um jogo</h2><button class="ghost" id="showAll"><i class="glyph dice"></i>Aleatório</button></div>
+</section>
+<section id="gameSection">
+<div id="categoryHeader" class="sectionbar hidden"><div><span class="section-kicker">UM CELULAR · PASSE A VEZ</span><h2 id="categoryTitle">Todos os jogos</h2></div></div>
+<div class="filters" id="filters"><button class="chip active" data-filter="all">Todos</button><button class="chip" data-filter="classic">Clássicos</button><button class="chip" data-filter="party">Para beber</button><button class="chip" data-filter="quick">Rápidos</button></div>
+<div class="game-grid" id="gameGrid"></div>
+</section>
+<section id="otherPage" class="hidden"></section>
+<footer><span>Juntaê · Perto ou longe, a diversão nos reúne.</span><span>Divirta-se com respeito. Qualquer participante pode pular uma rodada.</span></footer>
+</main>
+</div>
+<nav class="mobile-nav" aria-label="Navegação móvel"><button data-page="home" class="active"><i class="glyph home"></i>Início</button><button data-page="games"><i class="glyph pad"></i>Jogos</button><button id="mobileOnline"><i class="glyph globe"></i>Online</button><button data-page="players"><i class="glyph users"></i>Grupo</button><button data-page="scores"><i class="glyph cup"></i>Placar</button><button hidden id="mobileAccount">Conta</button></nav>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="modal-shell"><header class="modal-head"><div class="modal-icon" id="modalIcon">⚡</div><h2 id="modalTitle">Juntaê</h2><button class="close-btn" id="closeModal" aria-label="Fechar">×</button></header><div id="modalBody" class="modal-body"></div></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body></html>

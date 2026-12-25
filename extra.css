@@ -1,0 +1,61 @@
+.jtMenu{display:flex;gap:7px;margin-top:14px}
+.jtMenu button,.jt-picker button,.palette button,.share{border:3px solid #071536;border-radius:12px;color:white;background:linear-gradient(#358eff,#2150b4);box-shadow:inset 0 3px #ffffff47,inset 0 -4px #0003,0 2px #08133f;font:clamp(14px,3.6vw,19px) var(--face);text-shadow:0 2px #0b1644;justify-content:center;padding:5px;min-height:45px;flex:1;display:flex;align-items:center;gap:5px}
+.jtMenu #jtTV{background:linear-gradient(#ec6bec,#8b20cb)}
+.tvIcon{display:inline-block;width:1.38em;height:1em;border:2px solid white;border-radius:4px;box-shadow:0 2px #411579;position:relative}
+.tvIcon:after{content:'';position:absolute;bottom:-6px;width:65%;height:2px;left:18%;background:white}
+.portrait{display:inline-block;flex:none;width:35px;aspect-ratio:1;vertical-align:middle;border-radius:50%;background-image:url(assets-portraits.webp);box-shadow:0 0 0 2px #09133d,0 2px 4px #03093780}
+.jtMenu .portrait{width:29px}
+.jt-picker{width:min(94vw,480px);background:linear-gradient(#0679ef,#2937ba);color:white;padding:16px;border:4px solid #060e30;border-radius:22px;text-align:center}
+.jt-picker::backdrop{background:#010829cc}
+.jt-picker h2{font:26px var(--face);margin:0 0 14px;text-shadow:0 3px #10204c}
+.faces{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:16px}
+.faces button{padding:0;background:none;box-shadow:none;border:none}
+.faces .portrait{width:min(100%,14vh)}
+.faces [aria-pressed=true] .portrait{outline:4px solid gold}
+.jt-picker .ghost{width:100%}
+.chooseFace{padding:1px;background:none;border:0}
+.chooseFace .portrait{width:42px}
+.jtMenu button:active,.share:active,.faces button:active{transform:translateY(3px)}
+.invite{margin:12px auto 0;display:grid;gap:12px;justify-items:center}
+.qr{display:block;width:min(170px,52vw);border-radius:9px;margin:auto}
+.share{background:linear-gradient(#24c676,#087842);padding:9px 15px;text-decoration:none}
+.invite strong{display:block;font:23px monospace;color:#ffdf35;letter-spacing:1px}
+.invite summary{cursor:pointer;color:white;font:18px var(--face)}
+.art[data-art=draw],.art[data-art=emoji]{background-image:url(assets-duo.webp);background-size:200% auto;background-repeat:no-repeat;aspect-ratio:1}
+.art[data-art=draw]{background-position:left center}
+.art[data-art=emoji]{background-position:right center}
+.sketch{display:block;width:100%;background:white;border-radius:15px;box-shadow:0 0 0 3px #071234;margin:12px auto;aspect-ratio:10/7}
+.palette{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.palette button{min-height:31px;min-width:26px;padding:3px;flex:1;color:#091741;text-shadow:none}
+.palette [aria-pressed=true]{outline:3px solid gold}
+.palette .clearInk{color:white;flex:1.5}
+.jtScreen{position:fixed;inset:0;z-index:500;background:radial-gradient(ellipse at 36% 44%,#166ded,#24258d 65%,#0e1252);color:white;overflow:auto;font:clamp(16px,1.8vw,40px) var(--face);text-shadow:0 .12em #060f3a;padding:2vw}
+.jtScreen header,.jtScreen main,.jtScreen #tvList>div{display:flex;align-items:center;justify-content:space-between;gap:1vw}
+.jtScreen header img{width:16vw}
+.jtScreen main{align-items:stretch;margin-top:2vh;gap:2vw}
+.jtScreen article,.jtScreen aside{border:5px solid #081537;border-radius:22px;padding:1.6vw;background:#061c6380;box-shadow:inset 0 5px #ffffff30,0 5px #0004;text-align:center}
+.jtScreen article{flex:1;min-width:0;background:radial-gradient(ellipse at center,#9638e9,#4621b7);display:grid;align-content:center;min-height:72vh;overflow-wrap:anywhere}
+.jtScreen aside{width:30%;max-height:80vh;overflow:auto}
+.jtScreen #tvList>div{padding:1vh 0;border-bottom:2px solid #fff3}
+#tvList span{flex:1;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.jtScreen h1,.jtScreen h2,.jtScreen h3{font:inherit;margin:.22em 0}
+.jtScreen h1{font-size:clamp(34px,4.2vw,100px);line-height:1.05}
+.jtScreen h2,.jtScreen strong{color:#ffe544;font-size:1.4em}
+.jtScreen .qr{width:min(29vw,38vh);margin-top:14px}
+#tvTime{color:#ffef40;font-size:2.4em}
+.jtScreen .sketch{width:min(50vw,53vh)}
+.trophy .glyph{width:16vh;height:16vh}
+@media(prefers-reduced-motion:no-preference){.celebrate .trophy{animation:jtBounce .85s infinite alternate}.celebrate h1{animation:jtPop .5s ease-out}.celebrate{background:repeating-conic-gradient(#ffd32a18 0deg 10deg,#0000 10deg 20deg),#7731c9!important}}
+@keyframes jtBounce{from{transform:translateY(5%) rotate(-9deg)}to{transform:translateY(-6%) rotate(9deg) scale(1.14)}}
+@keyframes jtPop{from{transform:scale(.3)}to{transform:scale(1)}}
+@media(max-width:640px){.jtScreen main{display:block}.jtScreen aside{width:100%;margin-top:12px}.jtScreen article{min-height:42vh}.jtScreen header img{width:30vw}.jtScreen .qr{width:40vw}}
+.palette .clearInk{min-width:54px;white-space:nowrap}
+@media(max-width:370px){.jtMenu button{padding:3px;font-size:13px;gap:3px;white-space:nowrap}.tvIcon{width:1.15em}}
+.jtScreen article:has(canvas){grid-template-columns:1fr auto;align-items:center;column-gap:1vw}
+.jtScreen article:has(canvas) h1{font-size:2.3vw}
+.jtScreen article:has(canvas) canvas{grid-column:1/-1;width:min(45vw,57vh)}
+.jtScreen article:has(canvas) p{display:none}
+.jtScreen article:has(canvas) h2{font-size:1em}
+.jtScreen article:has(canvas) #tvTime{font-size:1.6em}
+.jtScreen .portrait{width:clamp(34px,3vw,80px)}
+.jtScreen .trophy .glyph{display:inline-block}
