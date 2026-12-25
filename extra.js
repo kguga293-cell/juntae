@@ -1,5 +1,6 @@
 'use strict';
 window.GAME_DATA.games.splice(0,0,
+{id:'friends',name:'Quiz da Amizade',emoji:'❓',players:'3+ jogadores',min:3,kind:'classic',color:'#ff70cd',dark:'#6c1bc1',rules:'Cada pessoa escreve um fato sobre si. A cada fato, todos votam. O grupo vê quem votou em quem e só então descobre o autor. Cada acerto vale 1 ponto, exceto no seu próprio fato.'},
 {id:'draw',name:'Desenho Maluco',emoji:'🎨',players:'2+ jogadores',min:2,kind:'classic',color:'#2ee8d7',dark:'#2553b5',rules:'O artista deve desenhar sem escrever. Quem acertar primeiro e o artista ganham um ponto cada. Em um celular, mostre o desenho ao grupo e marque quem acertou.'},
 {id:'emoji',name:'Batalha de Emojis',emoji:'😆',players:'2+ jogadores',min:2,kind:'classic',fast:true,color:'#ffb044',dark:'#e64475',rules:'Decifre o filme, a música ou a expressão antes do fim do tempo. Escolha entre quatro respostas. O primeiro a acertar ganha 2 pontos. Em um celular, todos falam e o grupo marca o vencedor.'});
 const portraits=['Raposa','Axolote','Panda','Juntaê','Leão','Gata','Sapo','Robô','Papagaio','Panda vermelho','Astronauta','Tubarão','Girassol','Guaxinim','Dragão','Abelha','Dinossauro','Alien','Pinguim','Coelha','Macaco','Tigre','Capivara','Arara','Lia','Caio','Bia','Davi','Theo','Iara','Rui','Dora','Maya','Hugo','Clara','Alice','Bruno','André','Otávio','Nina','Luana','Sara','Tainá','Mel','Carol','Vivi','Laura','Vinícius','Ítalo','Pedro','Lucas','Gabriel','Rafael','Felipe','Daniel','Luís'];
@@ -32,7 +33,7 @@ function pickIcon(selected,done){
  document.body.append(dlg);dlg.showModal();
 }
 let audioCtx,bank={},soundOn=localStorage.getItem('jt-sound')!=='off';
-function joinURL(code){return location.origin+location.pathname+'?v=33#sala='+encodeURIComponent(code)}
+function joinURL(code){return location.origin+location.pathname+'?v=34#sala='+encodeURIComponent(code)}
 function qr(code){
  const q=new QRCode(-1,0);q.addData(joinURL(code));q.make();let n=q.getModuleCount(),path='';
  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))path+='M'+x+' '+y+'h1v1h-1z';
@@ -74,10 +75,13 @@ function drawBoard(lines,sendLines){
 }
 function couchGame(id){
  const s=gameState,p=current(),drawing=id==='draw',item=drawing?['Desenhe',null,'']:chooseUnique(riddles);
- const reveal=()=>{cleanTimers();setBody(round('RESPOSTA',item[2].split('|')[0])+'<p>Quem acertou primeiro?</p>'+controls(...s.players.filter(x=>!drawing||x!==p).map(x=>btn('correct'+s.players.indexOf(x),esc(x.name),'secondary')),btn('nobody','Ninguém','ghost')));
- function end(w){if(w){points(w,drawing?1:2);if(drawing)points(p,1)}recordRound();nextPlayer();finish(w?'Acertou!':'Fim da vez',w?w.name+(drawing?' e '+p.name+' ganharam 1 ponto cada.':' ganhou 2 pontos.'):'Ninguém pontuou.',()=>couchGame(id))}
+ const strokes=[];
+ const reveal=()=>{cleanTimers();
+ if(drawing){s.gallery??=[];s.gallery.push({artist:p.name,topic:item[2],ink:packInk(strokes)});s.gallery=s.gallery.slice(-20)}
+ setBody(round('RESPOSTA',item[2].split('|')[0])+'<p>Quem acertou primeiro?</p>'+controls(...s.players.filter(x=>!drawing||x!==p).map(x=>btn('correct'+s.players.indexOf(x),esc(x.name),'secondary')),btn('nobody','Ninguém','ghost')));
+ function end(w){if(w){points(w,drawing?1:2);if(drawing)points(p,1)}recordRound();nextPlayer();finish(w?'Acertou!':'Fim da vez',w?w.name+(drawing?' e '+p.name+' ganharam 1 ponto cada.':' ganhou 2 pontos.'):'Ninguém pontuou.',()=>couchGame(id));if(drawing)gallery34(s.gallery)}
  s.players.forEach((w,i)=>on('correct'+i,()=>end(w)));on('nobody',()=>end(null))};
- function go(){setBody((drawing?turn(p,'Desenhe sem escrever'):round(item[0],item[1]))+timerHTML+(drawing?board(true):'')+controls(btn('revealIt','Revelar resposta')));if(drawing)drawBoard([]);on('revealIt',reveal);countdown(s.settings.duration||(drawing?90:45),reveal)}
+ function go(){setBody((drawing?turn(p,'Desenhe sem escrever'):round(item[0],item[1]))+timerHTML+(drawing?board(true):'')+controls(btn('revealIt','Revelar resposta')));if(drawing)drawBoard(strokes);on('revealIt',reveal);countdown(s.settings.duration||(drawing?90:45),reveal)}
  if(!drawing){
    const choices=emojiChoices(item);
    setBody(round(item[0],item[1],'<p>Digam a resposta em voz alta!</p>')+timerHTML+'<div class="picks">'+choices.map((x,i)=>btn('pick'+i,esc(x),'secondary')).join('')+'</div>'+controls(btn('answerKey','Conferir resposta','ghost')));

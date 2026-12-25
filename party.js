@@ -7,7 +7,7 @@ function hintPanel(hint) {
 }
 function playingCard(i, state, online, locked, fresh) {
   const label = state==='exploded'?'bomba':state==='revealed'?'segura':'virada para baixo';
-  return '<button class="playing-card '+state+(fresh?' flip':'')+'" data-'+(online?'online-':'')+'card="'+i+'" aria-label="Carta '+(i+1)+', '+label+'" '+(locked||state?'disabled':'')+'><span></span></button>';
+  return '<button style="--deal34:'+i%12+'" class="playing-card '+state+(fresh?' flip':'')+'" data-'+(online?'online-':'')+'card="'+i+'" aria-label="Carta '+(i+1)+', '+label+'" '+(locked||state?'disabled':'')+'><span></span></button>';
 }
 
 const deckSizes = [8,12,16,24,32,42,48,64];
@@ -21,7 +21,7 @@ function deckSize(value) {
 function deckView(n, seen, online, locked, bomb=-1) {
   const last=seen.at(-1), size=12, pages=Math.ceil(n/size);
   const active=Math.floor((last??0)/size);
-  let html='<section class="roulette"><div class="deck-status"><strong>'+ (n-seen.length)+' de '+n+' fechadas</strong><span>'+(bomb>=0?'BOOM!':seen.length?'Carta '+(last+1)+' segura':'1 bomba')+'</span></div>';
+  let html='<section class="roulette' + (!seen.length?' deal34':'') + '"><div class="deck-status"><strong>'+ (n-seen.length)+' de '+n+' fechadas</strong><span>'+(bomb>=0?'BOOM!':seen.length?'Carta '+(last+1)+' segura':'1 bomba')+'</span></div>';
   for(let p=0;p<pages;p++){
     const start=p*size, count=Math.min(n-start,size);
     html+='<div class="deck" '+(p!==active?'hidden':'')+' style="--cols:'+(count===6?3:4)+'">';

@@ -15,7 +15,7 @@ function emojiChoices([kind,,answer]){
  return shuffle([key,...shuffle([...new Set(riddles.filter(r=>r[0]===kind).map(r=>r[2].split('|')[0]))].filter(x=>!correct(answer,x))).slice(0,3)])
 }
 function guide(g){
- const tips={truth:'Escolha uma carta. Cada pessoa pode trocar a pergunta ou o desafio uma vez.',who:'Celular na testa. Ouça as dicas e adivinhe!',impostor:'Cada um dá uma pista. Depois, votem no suspeito.',five:'Fale três itens em cinco segundos. Confiram no fim da rodada.',mime:'Faça a equipe acertar sem falar.',stop:'Uma letra, cinco categorias. Anotem no papel e digitem no final.',bomb:'Responda e passe antes da explosão!',cards:g.rules,memory:'Repita as cores e passe a vez. A sequência cresce a cada acerto.',blind:'Pare no tempo certo. O resultado só aparece no final.',lightning:'Duas vidas. Responda sem repetir antes de acabar o tempo.',draw:'Escolha um desenho em segredo. Quem adivinha primeiro?',emoji:'Quatro opções. Quem acertar primeiro ganha dois pontos.'};
+ const tips={friends:g.rules,truth:'Escolha uma carta. Cada pessoa pode trocar a pergunta ou o desafio uma vez.',who:'Celular na testa. Ouça as dicas e adivinhe!',impostor:'Cada um dá uma pista. Depois, votem no suspeito.',five:'Fale três itens em cinco segundos. Confiram no fim da rodada.',mime:'Faça a equipe acertar sem falar.',stop:'Uma letra, cinco categorias. Anotem no papel e digitem no final.',bomb:'Responda e passe antes da explosão!',cards:g.rules,memory:'Repita as cores e passe a vez. A sequência cresce a cada acerto.',blind:'Pare no tempo certo. O resultado só aparece no final.',lightning:'Duas vidas. Responda sem repetir antes de acabar o tempo.',draw:'Escolha um desenho em segredo. Quem adivinha primeiro?',emoji:'Quatro opções. Quem acertar primeiro ganha dois pontos.'};
  return '<p class="tip23">'+esc(tips[g.id]||g.desc)+'</p>'
 }
 function joker(p,fn){
@@ -143,7 +143,7 @@ body.addEventListener('click',e=>{
  body.querySelectorAll('[data-replay]').forEach(x=>x.setAttribute('aria-pressed',x===b));
  const clock=body.querySelector('.watch24');wind24(clock,Number(b.dataset.replay));clock.scrollIntoView({block:'nearest'})
 });
-const motifs24={
+const motifs24={friends:['#ff65d2','! # !'],
  truth:['#ff4586','?# !'],who:['#54deff','? # ?'],impostor:['#da79ff','✦ # ✦'],five:['#ff9131','⚡ # ⚡'],mime:['#ef65ae','★ # ★'],stop:['#62d5ff','A # Z'],bomb:['#ff6232','✦ # ✦'],cards:['#fa5976','♠ # ♦'],memory:['#76edbc','◆ # ▲'],blind:['#63e4ff','✦ # ✦'],lightning:['#ffda35','ϟ # ϟ'],draw:['#48e5ba','✐ # ✎'],emoji:['#ffb936','★ # ★']
 };
 function stage24(){
