@@ -82,3 +82,16 @@ html:not(.calm) #gear .kit26{transition:transform .2s}
 #modalBody #nearRoom::before,#modalBody #farRoom::before{display:inline-block;content:"";width:28px;aspect-ratio:1;background:url(assets-ui-users.webp) center/contain no-repeat;vertical-align:middle;margin-right:7px}
 #modalBody #farRoom::before{background-image:url(assets-ui-globe.webp)}
 #modalBody .mark24:has([data-art=draw]) span{visibility:visible;display:block;font-size:0;width:25px;background:url(kit26.png) 97.72% 98.09% / 412.53% 321.3% no-repeat;aspect-ratio:1}
+#modalBody[data-theme=bomb]:has(> .bomb) .round-card .mark24,
+#modalBody[data-theme=bomb] .overline .in26.k1{display:none}
+#modalBody[data-theme=bomb]>.bomb{margin:3px auto 9px}
+#modalBody[data-theme=bomb]>.bomb::before{height:clamp(70px,12dvh,103px)}
+#modalBody[data-theme=bomb]:has(> .bomb) .round-card{margin-bottom:4px}
+#modalBody[data-theme=bomb] .podium23 .prompt .in26{display:none}
+@media(max-width:480px){
+ #modal .modal-body{padding:12px}
+ #modal .practice{padding:7px}
+ #modal .practice-line{font-size:14px}
+ #modalBody .mark24{height:clamp(50px,8dvh,75px)}
+ #modal .seat-bar .seat{padding-inline:2px;min-width:0}
+}
