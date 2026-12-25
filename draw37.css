@@ -1,0 +1,53 @@
+#modal:has(.easel37){width:min(96vw,760px);max-height:96dvh;max-width:none}
+#modal:has(.easel37) .modal-head{padding-block:6px}
+#modal .modal-body:has(.easel37){padding:10px}
+#modalBody .setup37{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;grid-column:1/-1;width:100%}
+.setup37 label:last-child{grid-column:1/-1}
+#modalBody :is(.setup37,.vote37) label{display:grid;min-width:0;gap:5px}
+#modalBody :is(.setup37,.vote37) select{min-width:0;width:100%;font-size:17px;text-overflow:ellipsis}
+.easel37,.album37,.vote37,.tools37{display:grid;gap:10px;min-width:0}
+.easel37{position:relative;grid-template-columns:minmax(0,1fr);margin:6px 0 12px}
+.caption37,.toolsRow37,.wall37 figure div,.react37 button,.quip37{display:flex;align-items:center;gap:6px}
+.caption37,.rule37,#clue37,.prizes37 article,.wall37 figure,.vote37,.react37{
+ background:linear-gradient(168deg,#204fb6,#122979);border:3px solid #070e35;border-radius:10px;box-shadow:inset 0 3px #ffffff30,0 3px #070e35;padding:8px;text-align:center;color:white;font:18px var(--face);text-shadow:0 2px #07153a;overflow-wrap:anywhere}
+.caption37{justify-content:space-between;flex-wrap:wrap;padding:4px 10px}
+.caption37 strong{font:21px var(--face);text-transform:uppercase;flex:1;text-align:left}
+#modalBody .caption37 .timer{font:28px var(--face);margin:0;color:#ffdf37;width:auto;min-width:42px;height:auto;padding:0;background:none;border:none;box-shadow:none}
+.caption37 .timerbar{flex-basis:100%;height:7px;margin:0}
+.rule37{background:linear-gradient(#b339dc,#6921c2)}
+#clue37{letter-spacing:2px;color:#ffe55a}
+#modalBody .desk37 canvas.sketch{width:min(100%,68dvh);aspect-ratio:10/7;height:auto;touch-action:none;user-select:none;-webkit-touch-callout:none;animation:none;margin:4px auto 11px}
+#modalBody .tools37 .palette{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:4px 0 0}
+.toolsRow37 button,.wall37 button,.react37 button{flex:1;color:white;min-height:38px;background:linear-gradient(#57acff,#2454c3);border:3px solid #071034;border-radius:9px;box-shadow:inset 0 3px #fff5,inset 0 -4px #06154340,0 2px #071135;font:18px var(--face);text-shadow:0 2px #091747;cursor:pointer}
+.toolsRow37 button i{display:block;margin:auto;background:white;border-radius:50%;aspect-ratio:1}
+.toolsRow37 button[aria-pressed=true]{background:#096bc0;outline:3px solid #ffe537}
+.tools37 button:disabled{opacity:.46}
+#clear37{background:linear-gradient(#ff6155,#c62551);font-size:16px}
+#undo37,#redo37,#erase37{font:900 24px system-ui}
+.react37 summary{cursor:pointer}
+.react37>div,.wall37{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:8px}
+.react37 button{font-size:15px;padding:5px}
+#modalBody :is(.react37,.quip37) .pin24{display:block;width:30px!important;height:30px!important;flex:none}
+.quip37{position:absolute;top:0;right:0;pointer-events:none;z-index:2;background:#ffcf26;color:#091747;font:17px var(--face);padding:4px 9px;border:3px solid #091747;border-radius:12px}
+.quip37:empty{display:none}
+html:not(.calm) .pop37{animation:pop24 .25s ease-out}
+.wall37 figure{margin:0;padding:5px;display:flex;flex-direction:column;gap:6px;justify-content:space-between;font-size:16px}
+.wall37 canvas{display:block;width:100%;height:auto;background:white;border-radius:5px}
+.wall37 button{padding:2px;font-size:14px;min-width:0}
+.album37{margin:14px 0;grid-template-columns:minmax(0,1fr)}
+.prizes37{display:grid;gap:7px}
+.prizes37 b,.album37 h3{display:block;color:#ffe664;text-align:center}
+.vote37{text-align:left;padding:12px}
+@media(orientation:landscape) and (min-width:550px){
+ #modal:has(.easel37){width:min(96vw,980px)}
+ .desk37:has(.tools37){display:grid;grid-template-columns:minmax(0,1fr) minmax(205px,31%);gap:12px;align-items:center}
+ #modalBody .desk37 .tools37 .palette{grid-template-columns:repeat(4,1fr)}
+ #modalBody .desk37 canvas.sketch{width:min(100%,96dvh)}
+ #modalBody .tools37 .palette button{min-height:33px}
+ .wall37{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(orientation:landscape) and (max-height:550px){
+ #modal:has(.easel37) .modal-head{position:relative}
+ .tools37{gap:6px}
+ .easel37{gap:5px}
+}

@@ -59,7 +59,7 @@ function reactionRoom(key){
  if(key===room23)return;
  if(channel23)supa.removeChannel(channel23);
  room23=key;channel23=null;
- if(key&&supa?.channel)channel23=supa.channel('cheer-'+key).on('broadcast',{event:'cheer'},({payload})=>{if(room23===key)float23(payload?.i,true)}).subscribe()
+ if(key&&supa?.channel)channel23=supa.channel('cheer-'+key).on('broadcast',{event:'cheer'},({payload})=>{if(room23===key){if(payload?.q!==undefined)bubble37(payload.q);else float23(payload?.i,true)}}).subscribe()
 }
 function float23(i,remote=false){
  if(!Number.isInteger(i)||!reactions23[i]||!modal.open||modal.querySelectorAll('.float23').length>=6)return;
@@ -149,7 +149,7 @@ const motifs24={friends:['#ff65d2','! # !'],
 function stage24(){
  const id=body.dataset.match==='yes'?body.dataset.scene:activeGame?.id;
  const theme=motifs24[id];body.dataset.theme=theme?id:'';
- if(!theme)return;
+ if(!theme||body.querySelector('.easel37'))return;
  body.style.setProperty('--theme24',theme[0]);
  const clock=body.querySelector('[data-elapsed]');
  if(clock)wind24(clock,Number(clock.dataset.elapsed));

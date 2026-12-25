@@ -33,7 +33,7 @@ function pickIcon(selected,done){
  document.body.append(dlg);dlg.showModal();
 }
 let audioCtx,bank={},soundOn=localStorage.getItem('jt-sound')!=='off';
-function joinURL(code){return location.origin+location.pathname+'?v=34#sala='+encodeURIComponent(code)}
+function joinURL(code){return location.origin+location.pathname+'?v=37#sala='+encodeURIComponent(code)}
 function qr(code){
  const q=new QRCode(-1,0);q.addData(joinURL(code));q.make();let n=q.getModuleCount(),path='';
  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))path+='M'+x+' '+y+'h1v1h-1z';
@@ -52,44 +52,17 @@ const riddles=[
 ];
 const guessKey=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/^(o|a|os|as) /,'').replace(/[^a-z0-9]/g,'');
 const correct=(word,x)=>word.split('|').some(w=>guessKey(w)===guessKey(x));
-const ink=['#12204a','#f33754','#0d81f9','#12aa69','#ffad00','#993ed5','#fff'];
-function board(writable){
- return '<canvas class="sketch" width="800" height="560" aria-label="Desenho da rodada"></canvas>'+(writable?'<div class="palette">'+ink.map((color,i)=>'<button aria-label="'+['Preto','Vermelho','Azul','Verde','Laranja','Roxo','Borracha'][i]+'" style="background:'+color+'" aria-pressed="'+!i+'">'+(i===6?'⌫':'')+'</button>').join('')+'<button class="clearInk">Limpar</button></div>':'');
-}
-function paint(canvas,lines){
- const g=canvas.getContext('2d');g.fillStyle='white';g.fillRect(0,0,800,560);g.lineCap=g.lineJoin='round';
- for(const l of lines){if(!Array.isArray(l)||l.length<3)continue;g.strokeStyle=ink[l[0]]||ink[0];g.lineWidth=l[0]===6?42:10;g.beginPath();g.moveTo(l[1],l[2]);g.lineTo(l[1]+.1,l[2]);for(let j=3;j+1<l.length;j+=2)g.lineTo(l[j],l[j+1]);g.stroke()}
-}
-function drawBoard(lines,sendLines){
- const c=$('.sketch');if(!c)return;
- paint(c,lines);if(!$('.palette'))return;
- let color=0,current=null,dirty=false;
- const post=()=>{dirty=true;if(!sendLines)return;if(c.pending)return;c.pending=setTimeout(()=>{c.pending=null;if(dirty&&c.isConnected){dirty=false;sendLines(lines)}},550)};
- $$('.palette button:not(.clearInk)').forEach((el,i)=>el.onclick=()=>{color=i;$$('.palette button').forEach(b=>b.setAttribute('aria-pressed',b===el))});
- $('.clearInk').onclick=()=>{current=null;lines.length=0;paint(c,lines);post()};
- const dot=e=>{if(!current)return;const b=c.getBoundingClientRect(),x=Math.round(800*(e.clientX-b.left)/b.width),y=Math.round(560*(e.clientY-b.top)/b.height);
- if(current.length>1&&Math.hypot(x-current.at(-2),y-current.at(-1))<6)return;
- if(lines.length>180||lines.reduce((n,l)=>n+l.length,0)>3500){current=null;toast('Quadro cheio. Toque em Limpar.');return}
- current.push(x,y);paint(c,lines);post()};
- c.style.touchAction='none';c.onpointerdown=e=>{if(current)return;c.setPointerCapture(e.pointerId);current=[color];lines.push(current);dot(e)};c.onpointermove=dot;c.onlostpointercapture=c.onpointercancel=()=>{current=null}
-}
-function couchGame(id){
- const s=gameState,p=current(),drawing=id==='draw',item=drawing?['Desenhe',null,'']:chooseUnique(riddles);
- const strokes=[];
- const reveal=()=>{cleanTimers();
- if(drawing){s.gallery??=[];s.gallery.push({artist:p.name,topic:item[2],ink:packInk(strokes)});s.gallery=s.gallery.slice(-20)}
- setBody(round('RESPOSTA',item[2].split('|')[0])+'<p>Quem acertou primeiro?</p>'+controls(...s.players.filter(x=>!drawing||x!==p).map(x=>btn('correct'+s.players.indexOf(x),esc(x.name),'secondary')),btn('nobody','Ninguém','ghost')));
- function end(w){if(w){points(w,drawing?1:2);if(drawing)points(p,1)}recordRound();nextPlayer();finish(w?'Acertou!':'Fim da vez',w?w.name+(drawing?' e '+p.name+' ganharam 1 ponto cada.':' ganhou 2 pontos.'):'Ninguém pontuou.',()=>couchGame(id));if(drawing)gallery34(s.gallery)}
- s.players.forEach((w,i)=>on('correct'+i,()=>end(w)));on('nobody',()=>end(null))};
- function go(){setBody((drawing?turn(p,'Desenhe sem escrever'):round(item[0],item[1]))+timerHTML+(drawing?board(true):'')+controls(btn('revealIt','Revelar resposta')));if(drawing)drawBoard(strokes);on('revealIt',reveal);countdown(s.settings.duration||(drawing?90:45),reveal)}
- if(!drawing){
-   const choices=emojiChoices(item);
+function couchGame(){
+ const s=gameState,item=chooseUnique(riddles),choices=emojiChoices(item);
+ function reveal(){
+  cleanTimers();
+  setBody(round('RESPOSTA',item[2].split('|')[0])+'<p>Quem acertou primeiro?</p>'+controls(...s.players.map((x,i)=>btn('correct'+i,esc(x.name),'secondary')),btn('nobody','Ninguém','ghost')));
+  function end(w){if(w)points(w,2);recordRound();nextPlayer();finish(w?'Acertou!':'Fim da vez',w?w.name+' ganhou 2 pontos.':'Ninguém pontuou.',couchGame)}
+  s.players.forEach((w,i)=>on('correct'+i,()=>end(w)));on('nobody',()=>end(null))
+ }
    setBody(round(item[0],item[1],'<p>Digam a resposta em voz alta!</p>')+timerHTML+'<div class="picks">'+choices.map((x,i)=>btn('pick'+i,esc(x),'secondary')).join('')+'</div>'+controls(btn('answerKey','Conferir resposta','ghost')));
    choices.forEach((x,i)=>on('pick'+i,()=>{if(correct(item[2],x))reveal();else{$('#pick'+i).disabled=true;playCue('miss')}}));
-   on('answerKey',reveal);countdown(s.settings.duration,reveal);return
- }
- setBody(turn(p,'Artista')+round('SÓ PARA O ARTISTA','Esconda a tela')+controls(btn('seeWord','Ver palavra')));
- on('seeWord',()=>{const picks=drawPicks();setBody(round('SÓ VOCÊ PODE VER','Escolha o desenho')+controls(...picks.map((w,i)=>btn('topic'+i,esc(w),'secondary'))));picks.forEach((w,i)=>on('topic'+i,()=>{item[2]=w;go()}))})
+   on('answerKey',reveal);countdown(s.settings.duration,reveal)
 }
 function tvPair(){
  showModal('Modo TV','🌐','<div class="round-card"><span class="overline">TELA COMPARTILHADA</span><div class="prompt smallPrompt">Conecte sua sala</div><p>Crie a sala no celular. Em “Conectar uma TV”, veja o código de 12 caracteres e digite aqui.</p></div><form id="tvPair"><input class="textinput" id="tvPin" autocomplete="off" required maxlength="12" pattern="[A-Fa-f0-9]{12}" placeholder="Código de tela" aria-label="Código de tela"><p id="tvError" role="status"></p>'+controls(btn('tvConnect','Conectar TV'))+'</form>'+controls(btn('tvSim','Ver demonstração','secondary')));
@@ -139,7 +112,7 @@ function tvWatch(key,data){
 function packInk(lines){return lines.map(l=>l.map(n=>String.fromCharCode(128+Math.max(0,Math.min(n,800)))).join('')).join('|')}
 function unpackInk(v){
  if(typeof v!=='string'||v.length>3800)return [];
- return v.split('|').map(x=>Array.from(x,t=>t.charCodeAt(0)-128)).filter(l=>l.length>=3&&l.length%2===1&&l[0]<7&&l.every(n=>n>=0&&n<=800))
+ return v.split('|').map(x=>Array.from(x,t=>t.charCodeAt(0)-128)).filter(l=>l.length>=3&&l.length%2===1&&l[0]<39&&l.every(n=>n>=0&&n<=800))
 }
 
 function homeExtras(){

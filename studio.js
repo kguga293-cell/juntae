@@ -5,7 +5,7 @@ const localOptions={
  truth:['level','Nível',[['leve','Leve'],['medio','Médio'],['intenso','Intenso']],'leve'],
  who:['duration','Tempo por rodada',[30,60,90],60],
  mime:['duration','Tempo por rodada',[30,60,90],60],
- draw:['duration','Tempo para desenhar',[45,60,90,120],90],
+ draw:['duration','Tempo para desenhar',[30,45,60,90,120,180],90],
  emoji:['duration','Tempo para adivinhar',[15,30,45,60],45],
  stop:['duration','Tempo da rodada',[60,90,120],90],
  bomb:['duration','Duração máxima secreta',[20,40,60],40],

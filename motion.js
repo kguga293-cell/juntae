@@ -118,7 +118,7 @@ function playCue(id,rate){
  const cue=playCue;
  document.addEventListener('pointerdown',e=>{
   if(soundOn)primeAudio();
-  if(e.target.matches('canvas.sketch'))cue(document.querySelector('.palette [aria-label="Borracha"][aria-pressed=true]')?'erase':'paint');
+  if(e.target.matches('canvas.sketch'))cue(document.querySelector('#erase37[aria-pressed=true]')?'erase':'paint');
   const b=e.target.closest('button:not(:disabled)');
   if(b&&!b.matches('.memory-pad,.playing-card'))move(b,[{scale:'1'},{scale:'.94'},{scale:'1'}],150)
  },true);
@@ -142,7 +142,7 @@ function playCue(id,rate){
   else if(b.matches('#passBomb,#spokenWord'))cue('pass');
   else if(b.matches('#stuck,#giveUp,#lightningGiveUp'))cue('miss');
   else if(b.matches('#correctWho,#correctMime,#markTimed,#spokenGuess,#doneTruth,#truthDone'))cue('point');
-  else if(b.matches('.clearInk,.palette button[aria-label="Borracha"]'))cue('choose');
+  else if(b.matches('#clear37,#erase37'))cue('choose');
   else if(b.matches('.palette button,[id^=topic]'))cue('choose');
   else if(b.matches('[id^=pick]'))cue('spark');
   else if(b.form&&b.type==='submit')return;
