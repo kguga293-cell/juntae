@@ -87,7 +87,7 @@ function screenDemo(){
 }
 function tvWatch(key,data){
  const screen=document.createElement('section');screen.className='jtScreen';document.body.append(screen);document.querySelectorAll('body>header,body>.shell,body>.mobile-nav').forEach(el=>el.inert=true);
- screen.innerHTML='<header><img src="arena.webp" alt="Juntaê"><b id="tvStatus">● AO VIVO</b><button class="ghost" id="tvExit">Sair da TV</button></header><main><article id="tvStage"></article><aside><h2>Ranking</h2><div id="tvList"></div></aside></main>';
+ screen.innerHTML='<header><img src="logo28.webp" alt="Juntaê"><b id="tvStatus">● AO VIVO</b><button class="ghost" id="tvExit">Sair da TV</button></header><main><article id="tvStage"></article><aside><h2>Ranking</h2><div id="tvList"></div></aside></main>';
  let prev='',offset=0,busy=false,seenWin='',stage=$('#tvStage');
  const tick=()=>{const t=Date.now()+offset;if($('#tvTime'))$('#tvTime').textContent=Math.max(0,Math.ceil((data.deadline-t)/1000));if($('#tvQuestion'))$('#tvQuestion').textContent=data.startsAt>t?'Prepare-se…':data.prompt||'Aguarde';if($('#tvTime'))$('#tvTime').hidden=data.startsAt>t};
  function show(d){

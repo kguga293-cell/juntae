@@ -35,11 +35,11 @@ function displayPrefs(){
 }
 function preferences(){
  const slider=(key,label,min,def)=>'<label class="meter" for="set-'+key+'"><span>'+label+'<output id="out-'+key+'"></output></span><input type="range" id="set-'+key+'" min="'+min+'" max="100" step="5" value="'+Number(load('jt-'+key,def))+'"></label>';
- showModal('Configurações','', '<section class="devicePrefs"><div class="switches"><button id="audioSet"></button></div>'+slider('volume','Volume dos efeitos',0,80)+'<div class="sound24"><b>Estilo dos efeitos</b><div>'+soundStyles24.map((x,i)=>'<button data-play24="'+i+'" aria-pressed="'+(i===style24())+'">'+x+'</button>').join('')+'</div><small>Toque para escolher e ouvir</small>'+select('test24','Testar som',[['tap','Clique suave'],['watchStart','Cronômetro'],['pull','Puxar carta'],['snap','Virar carta'],['shuffle','Embaralhar'],['boom','Explosão'],['fuse','Pavio'],['paint','Desenho'],['erase','Borracha'],['point','Acerto'],['miss','Erro'],['win','Vitória'],['time','Fim do tempo'],['tick','Contagem'],['pin','Reação'],['open','Abrir menu'],['close','Fechar menu'],['stamp','Votação'],['pass','Passar vez'],['send','Enviar resposta'],['pad1','Memória'] ])+'<button id="soundDemo26"><span aria-hidden="true">▶</span> Ouvir sequência · 7 s</button></div>'+slider('light','Brilho do jogo',40,100)+'<div class="switches"><button id="motionSet"></button></div><div class="jtMenu"><button id="jtTV"><i class="kit26 k8" aria-hidden="true"></i>Modo TV</button></div></section>'+controls(btn('restorePrefs','Restaurar','ghost'),btn('donePrefs','Pronto')));
+ showModal('Configurações','', '<section class="devicePrefs"><div class="switches"><button id="audioSet"></button></div>'+slider('volume','Volume dos efeitos',0,80)+'<div class="sound24"><b>Estilo dos efeitos</b><div>'+soundStyles24.map((x,i)=>'<button data-play24="'+i+'" aria-pressed="'+(i===style24())+'">'+x+'</button>').join('')+'</div><small>Toque para escolher e ouvir</small>'+select('test24','Testar som',[['tap','Clique de botão'],['watchStart','Cronômetro'],['pull','Puxar carta'],['snap','Virar carta'],['shuffle','Embaralhar'],['boom','Explosão'],['fuse','Pavio'],['paint','Desenho'],['erase','Borracha'],['point','Acerto'],['miss','Erro'],['win','Vitória'],['time','Fim do tempo'],['tick','Contagem'],['pin','Reação'],['open','Abrir menu'],['close','Fechar menu'],['stamp','Votação'],['pass','Passar vez'],['send','Enviar resposta'],['pad1','Memória'] ])+'<button id="soundDemo26"><span aria-hidden="true">▶</span> Ouvir sequência · 7 s</button></div>'+slider('light','Brilho do jogo',40,100)+'<div class="switches"><button id="motionSet"></button></div><div class="jtMenu"><button id="jtTV"><i class="kit26 k8" aria-hidden="true"></i>Modo TV</button></div></section>'+controls(btn('restorePrefs','Restaurar','ghost'),btn('donePrefs','Pronto')));
  $('#modalIcon').innerHTML=gear;
  function refresh(){
   for(const [id,label,v] of [['audioSet','Som',soundOn],['motionSet','Animações',!load('jt-reduce',false)]]){
-   const b=$('#'+id);b.setAttribute('aria-pressed',v);b.innerHTML=label+'<span>'+(id==='audioSet'?(v?'Ligado':'Desligado'):(v?'Ativadas':'Reduzidas'))+'</span>'
+   const b=$('#'+id);b.setAttribute('aria-pressed',v);b.innerHTML='<i aria-hidden="true" class="prefIcon"></i>'+label+'<span>'+(id==='audioSet'?(v?'Ligado':'Desligado'):(v?'Ativadas':'Reduzidas'))+'</span>'
   }
   for(const key of ['volume','light']){
     const input=$('#set-'+key);
@@ -62,7 +62,7 @@ function preferences(){
  demoButton.onclick=()=>{
   if(!soundOn||!load('jt-volume',80))return toast('Ative o som e aumente o volume para ouvir.');
   if(preview26&&!preview26.paused)return reset26();
-  preview26??=new Audio('Juntae-Nova-Previa.mp3');
+  preview26??=new Audio('Juntae-Clique28.mp3');
   preview26.volume=load('jt-volume',80)/100*.5;preview26.onended=reset26;
   demoButton.textContent='■ Parar prévia';preview26.play().catch(()=>{reset26();toast('Não foi possível tocar a prévia.')});
  };
