@@ -1,7 +1,7 @@
 'use strict';
 window.GAME_DATA.games.splice(0,0,
-{id:'draw',name:'Desenho Maluco',emoji:'🎨',players:'2+ jogadores',min:2,kind:'classic',color:'#2ee8d7',dark:'#2553b5',rules:'O artista tem 90 segundos para desenhar sem escrever. Quem acertar primeiro e o artista ganham um ponto cada. Em um celular, mostre o desenho ao grupo e marque quem acertou.'},
-{id:'emoji',name:'Batalha de Emojis',emoji:'😆',players:'2+ jogadores',min:2,kind:'classic',fast:true,color:'#ffb044',dark:'#e64475',rules:'Decifre o filme, a música ou a expressão em 45 segundos. O primeiro a acertar ganha 1 ponto. Em um celular, todos falam e o grupo marca o vencedor.'});
+{id:'draw',name:'Desenho Maluco',emoji:'🎨',players:'2+ jogadores',min:2,kind:'classic',color:'#2ee8d7',dark:'#2553b5',rules:'O artista deve desenhar sem escrever. Quem acertar primeiro e o artista ganham um ponto cada. Em um celular, mostre o desenho ao grupo e marque quem acertou.'},
+{id:'emoji',name:'Batalha de Emojis',emoji:'😆',players:'2+ jogadores',min:2,kind:'classic',fast:true,color:'#ffb044',dark:'#e64475',rules:'Decifre o filme, a música ou a expressão antes do fim do tempo. O primeiro a acertar ganha 1 ponto. Em um celular, todos falam e o grupo marca o vencedor.'});
 const portraits=['Raposa','Axolote','Panda','Juntaê','Leão','Gata','Sapo','Robô','Papagaio','Panda vermelho','Astronauta','Tubarão','Girassol','Guaxinim','Dragão','Abelha','Dinossauro','Alien','Pinguim','Coelha'];
 function portrait(i=0){
  i=Number.isInteger(i)&&i>=0&&i<20?i:0;
@@ -71,7 +71,7 @@ function couchGame(id){
  const reveal=()=>{cleanTimers();setBody(round('RESPOSTA',item[2].split('|')[0])+'<p>Quem acertou primeiro?</p>'+controls(...s.players.filter(x=>!drawing||x!==p).map(x=>btn('correct'+s.players.indexOf(x),esc(x.name),'secondary')),btn('nobody','Ninguém','ghost')));
  function end(w){if(w){points(w,1);if(drawing)points(p,1)}recordRound();nextPlayer();finish(w?'Acertou!':'Fim da vez',w?w.name+(drawing?' e '+p.name+' ganharam 1 ponto cada.':' ganhou 1 ponto.'):'Ninguém pontuou.',()=>couchGame(id))}
  s.players.forEach((w,i)=>on('correct'+i,()=>end(w)));on('nobody',()=>end(null))};
- function go(){setBody((drawing?turn(p,'Desenhe sem escrever'):round(item[0],item[1]))+timerHTML+(drawing?board(true):'')+controls(btn('revealIt','Revelar resposta')));if(drawing)drawBoard([]);on('revealIt',reveal);countdown(drawing?90:45,reveal)}
+ function go(){setBody((drawing?turn(p,'Desenhe sem escrever'):round(item[0],item[1]))+timerHTML+(drawing?board(true):'')+controls(btn('revealIt','Revelar resposta')));if(drawing)drawBoard([]);on('revealIt',reveal);countdown(s.settings.duration||(drawing?90:45),reveal)}
  if(!drawing)return go();
  setBody(turn(p,'Artista')+round('SÓ PARA O ARTISTA','Esconda a tela')+controls(btn('seeWord','Ver palavra')));
  on('seeWord',()=>{setBody(round('MEMORIZE',item[2])+controls(btn('drawGo','Ocultar e desenhar')));on('drawGo',go)})
@@ -80,11 +80,10 @@ function homeExtras(){
  const update=()=>{
  $('#jtSound').textContent=soundOn?'Som ligado':'Sem som';
  $('#jtSound').setAttribute('aria-pressed',soundOn);
- $('#jtFace').innerHTML=portrait(myIcon())+' Avatar';
+ $('#topFace').innerHTML=portrait(myIcon());
  };
  update();
  on('jtSound',()=>{soundOn=!soundOn;localStorage.setItem('jt-sound',soundOn?'on':'off');update();if(soundOn)playCue('tap')});
- on('jtFace',()=>pickIcon(myIcon(),i=>{save('jt-avatar-'+(user?.id||'guest'),i);update();toast('Avatar escolhido!')}));
  on('jtTV',tvPair);
 }
 function tvPair(){
@@ -102,7 +101,7 @@ function screenDemo(){
 }
 function tvWatch(key,data){
  const screen=document.createElement('section');screen.className='jtScreen';document.body.append(screen);document.querySelectorAll('body>header,body>.shell,body>.mobile-nav').forEach(el=>el.inert=true);
- screen.innerHTML='<header><img src="assets-juntae.webp" alt="Juntaê"><b id="tvStatus">● AO VIVO</b><button class="ghost" id="tvExit">Sair da TV</button></header><main><article id="tvStage"></article><aside><h2>Ranking</h2><div id="tvList"></div></aside></main>';
+ screen.innerHTML='<header><img src="arena.webp" alt="Juntaê"><b id="tvStatus">● AO VIVO</b><button class="ghost" id="tvExit">Sair da TV</button></header><main><article id="tvStage"></article><aside><h2>Ranking</h2><div id="tvList"></div></aside></main>';
  let prev='',offset=0,busy=false,seenWin='',stage=$('#tvStage');
  const tick=()=>{const t=Date.now()+offset;if($('#tvTime'))$('#tvTime').textContent=Math.max(0,Math.ceil((data.deadline-t)/1000));if($('#tvQuestion'))$('#tvQuestion').textContent=data.startsAt>t?'Prepare-se…':data.prompt||'Aguarde';if($('#tvTime'))$('#tvTime').hidden=data.startsAt>t};
  function show(d){
