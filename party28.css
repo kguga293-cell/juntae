@@ -126,3 +126,13 @@ body .player-row [data-remove]{width:36px;height:36px;flex:none}
 .kit26.k10{background:url(kit28.webp) 66.66666666666667% 100% / 400% 300% no-repeat!important;aspect-ratio:1}
 .kit26.k11,#modalBody .mark24:has([data-art=draw]) span{background:url(kit28.webp) 100% 100% / 400% 300% no-repeat!important;aspect-ratio:1}
 #modalBody .controls .admin-yes:has(.glyph):before{display:none}
+.portrait{background-image:url(avatars29.webp);background-size:400% 800%;background-repeat:no-repeat;background-color:#2571da;border-radius:20%}
+dialog.jt-picker[open]{display:flex;flex-direction:column;max-height:92dvh;overflow:hidden}
+dialog.jt-picker h2,dialog.jt-picker .ghost{flex:none}
+dialog.jt-picker .faces{min-height:0;overflow:auto;overscroll-behavior:contain;padding:5px 6px 10px;gap:10px 7px;grid-template-columns:repeat(4,minmax(0,1fr));scrollbar-width:thin}
+dialog.jt-picker .faces button{border-radius:10px;aspect-ratio:1;min-width:0;padding:0;background:var(--cut28),linear-gradient(157deg,#52caff,#1953cc)}
+dialog.jt-picker .faces button:nth-child(3n){background:var(--cut28),linear-gradient(157deg,#ab7cff,#5525c4)}
+dialog.jt-picker .faces button[aria-pressed=true]{background:linear-gradient(150deg,#fff265,#ff9b12)}
+dialog.jt-picker .faces button:focus-visible{outline:3px solid #fff;outline-offset:1px}
+dialog.jt-picker .faces .portrait{width:100%;outline:none;box-shadow:none;border-radius:0;background-color:transparent}
+@media(max-height:480px) and (orientation:landscape){dialog.jt-picker .faces{grid-template-columns:repeat(6,minmax(0,1fr))}}

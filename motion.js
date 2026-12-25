@@ -1,6 +1,6 @@
 'use strict';
 let fxBus,fxStamp={},fxSource;
-const foley=['click28','deck','take','impact','down','fuse','pencil','clock','watch0','watch1','watch2'];
+const foley=['click28','shuffle29','wood29','take','impact','down','fuse','pencil','clock','watch0','watch1','watch2'];
 let burning=false;
 function checkFuse(){
  const active=!!document.querySelector('dialog[open] #modalBody :is(.bomb-stage .bomb,[data-burning])');
@@ -12,7 +12,7 @@ const tactile26={
  tap:['click28',1,.17],choose:['click28',1.06,.16],open:['click28',.92,.17],close:['click28',.82,.14],
  seal:['click28',.96,.16],stamp:['down',.86,.115],stop:['click28',.79,.155],send:['click28',1.11,.14],
  pull:['take',1,.20],snap:['down',1,.12],flip:['take',1.13,.155],pass:['take',1.28,.097],
- shuffle:['deck',1,.24],blast:['impact',1,.30],boom:['impact',1,.30],
+ shuffle:['shuffle29',1,.118],blast:['impact',1,.30],boom:['impact',1,.30],
  spark:['click28',1.12,.13],pin:['click28',1.13,.12],go:['click28',.88,.17],
  miss:['down',.72,.13],point:['click28',1.28,.18]
 };
@@ -27,7 +27,7 @@ const soundStyles24=['Realista','Cartum','Digital'];
 function style24(){const n=load('jt-style',0);return [0,1,2].includes(n)?n:0}
 const sounds={
  fuse:['fuse',1,.075],erase:['pencil',.75,.11],paint:['pencil',1,.115],
- pad0:['fx3',.68,.15],pad1:['fx3',.97,.15],pad2:['fx3',1.33,.14],pad3:['fx3',1.82,.12],
+ pad0:['wood29',1,.07],pad1:['wood29',1.25,.07],pad2:['wood29',1.5,.07],pad3:['wood29',2,.07],
  win:['win',1,.255],time:['time',1,.17],tick:['clock',1,.105]
 };
 function syncAudio(){
@@ -42,7 +42,7 @@ function primeAudio(){
   const limiter=audioCtx.createDynamicsCompressor();
   limiter.threshold.value=-9;limiter.knee.value=6;limiter.ratio.value=8;limiter.attack.value=.003;limiter.release.value=.17;
   fxBus.connect(limiter).connect(audioCtx.destination);syncAudio();
-  for(const name of ['win','time','fx3',...foley]){
+  for(const name of ['win','time',...foley]){
    bank[name]=fetch((foley.includes(name)?'sfx-':name.startsWith('fx')?'':'assets-sfx-')+name+'.mp3').then(r=>r.arrayBuffer()).then(b=>audioCtx.decodeAudioData(b)).catch(()=>null)
   }
  }
@@ -60,6 +60,7 @@ function playCue(id,rate){
  if(['shuffle','pull','snap','boom','blast','close'].includes(id))quietDeck26();
  if(id==='snap'&&last('pull')<320&&!$('#test24'))return;
  const testing=$('#test24');
+ if(!testing&&id==='point'&&document.querySelector('.memory-grid'))return;
  if(!testing){
   if(['time','win','miss','point'].includes(id)&&Math.min(last('time'),last('win'),last('miss'),last('point'))<380&&id!=='win')return;
   if(tactile26[id]?.[0]==='click28'){
@@ -70,7 +71,7 @@ function playCue(id,rate){
  fxStamp[id]=now;
  const mode=style24(),watch=id==='watchStart'||id==='watchStop';
  const [name,speed,gain]=watch?['watch'+mode,id==='watchStop'?.83:1,.24]:tactile26[id]||sounds[id]||tactile26.tap;
- const factor=watch?1:tactile26[id]?[1,1.09,.96][mode]:[1,1.10,.9][mode];
+ const factor=watch||name==='wood29'||name==='shuffle29'?1:tactile26[id]?[1,1.09,.96][mode]:[1,1.10,.9][mode];
  bank[name]?.then(b=>{
   if(id==='shuffle'&&(!modal.open||Math.min(last('pull'),last('snap'),last('blast'))<performance.now()-now))return;
   if(!testing&&['point','go','time','spark'].includes(id)&&['win','boom','blast','miss','shuffle'].some(k=>fxStamp[k]>=now))return;
@@ -78,7 +79,7 @@ function playCue(id,rate){
   if(['win','boom','miss','time'].includes(id))fxSource?.stop();
   const src=audioCtx.createBufferSource(),amp=audioCtx.createGain();
   src.buffer=b;src.playbackRate.value=factor*(rate||speed*(['pull','snap','paint','pass'].includes(id)?.965+Math.random()*.07:1));
-  amp.gain.value=tactile26[id]||watch?gain:gain*.72;
+  amp.gain.value=tactile26[id]||watch||name==='wood29'?gain:gain*.72;
   src.connect(amp);
   if(!watch&&!tactile26[id]){
     const filter=audioCtx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=mode===2?4200:5300;filter.Q.value=.6;
@@ -123,7 +124,11 @@ function playCue(id,rate){
  },true);
  document.addEventListener('keydown',primeAudio,{once:true});
  document.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b||b.disabled||b.matches('#audioSet,.memory-pad'))return;
+  const b=e.target.closest('button');if(!b||b.disabled||b.matches('#audioSet'))return;
+  if(b.matches('.memory-pad')){
+   if(!$('#memoryStatus')?.textContent.includes('Memorize'))cue('pad'+Number(b.dataset.pad??b.dataset.onlinePad));
+   return
+  }
   const k=b.id+' '+b.textContent.trim();
   if(b.matches('[data-play24],#audioSet'))return;
   if(b.matches('#soundDemo26'))return;
@@ -188,7 +193,7 @@ function playCue(id,rate){
    if(el.matches('#time,#roomTime,#tvTime')&&m.type==='childList')checkTimer(el);
    if(el.matches('.memory-pad.lit')&&!(m.oldValue||'').split(' ').includes('lit')){
     const i=Number(el.dataset.pad??el.dataset.onlinePad);
-    cue('pad'+i,[.68,.97,1.33,1.82][i]);pop(el)
+    if(el.disabled||$('#memoryStatus')?.textContent.includes('Memorize'))cue('pad'+i);pop(el)
    }
    if(el.id==='toast'&&m.type==='childList'){pop(el)}
    if(el.id==='modalBody'||el.matches('dialog[open]')||el.classList.contains('roulette'))next=true;

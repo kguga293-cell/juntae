@@ -2,22 +2,23 @@
 window.GAME_DATA.games.splice(0,0,
 {id:'draw',name:'Desenho Maluco',emoji:'🎨',players:'2+ jogadores',min:2,kind:'classic',color:'#2ee8d7',dark:'#2553b5',rules:'O artista deve desenhar sem escrever. Quem acertar primeiro e o artista ganham um ponto cada. Em um celular, mostre o desenho ao grupo e marque quem acertou.'},
 {id:'emoji',name:'Batalha de Emojis',emoji:'😆',players:'2+ jogadores',min:2,kind:'classic',fast:true,color:'#ffb044',dark:'#e64475',rules:'Decifre o filme, a música ou a expressão antes do fim do tempo. Escolha entre quatro respostas. O primeiro a acertar ganha 2 pontos. Em um celular, todos falam e o grupo marca o vencedor.'});
-const portraits=['Raposa','Axolote','Panda','Juntaê','Leão','Gata','Sapo','Robô','Papagaio','Panda vermelho','Astronauta','Tubarão','Girassol','Guaxinim','Dragão','Abelha','Dinossauro','Alien','Pinguim','Coelha'];
+const portraits=['Raposa','Axolote','Panda','Juntaê','Leão','Gata','Sapo','Robô','Papagaio','Panda vermelho','Astronauta','Tubarão','Girassol','Guaxinim','Dragão','Abelha','Dinossauro','Alien','Pinguim','Coelha','Macaco','Tigre','Capivara','Arara','Lia','Caio','Bia','Davi','Theo','Iara','Rui','Dora'];
 function portrait(i=0){
- i=Number.isInteger(i)&&i>=0&&i<20?i:0;
- const col=i%4,row=Math.floor(i/4),size=[259,250,242,232,230][row];
- const x=[178,476,772,1069][col],y=[145,404,660,902,1137][row];
- return '<i class="portrait" aria-hidden="true" style="background-size:'+125400/size+'%;background-position:'+100*(x-size/2)/(1254-size)+'% '+100*(y-size/2)/(1254-size)+'%"></i>'
+ i=Number.isInteger(i)&&i>=0&&i<portraits.length?i:0;
+ return '<i class="portrait" aria-hidden="true" style="background-position:'+100*(i%4)/3+'% '+100*Math.floor(i/4)/7+'%"></i>'
 }
 function myIcon(){return load('jt-avatar-'+(user?.id||'guest'),load('jt-avatar-guest',3))}
 function pickIcon(selected,done){
  const dlg=document.createElement('dialog');dlg.className='jt-picker';
- dlg.innerHTML='<h2>Escolha seu avatar</h2><div class="faces">'+portraits.map((n,i)=>'<button aria-label="'+n+'" aria-pressed="'+(i===selected)+'">'+portrait(i)+'</button>').join('')+'</div><button class="ghost">Voltar</button>';
- document.body.append(dlg);dlg.showModal();dlg.onclose=()=>dlg.remove();
- dlg.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{dlg.close();if(i<20)done(i)})
+ dlg.innerHTML='<h2>Escolha seu avatar</h2><div class="faces">'+portraits.map((n,i)=>'<button title="'+n+'" aria-label="'+n+'" aria-pressed="'+(i===selected)+'">'+portrait(i)+'</button>').join('')+'</div><button class="ghost">Voltar</button>';
+ document.body.append(dlg);dlg.showModal();
+ const current=dlg.querySelector('[aria-pressed=true]');
+ if(current)current.focus({preventScroll:true});
+ dlg.querySelector('.faces').scrollTop=0;dlg.onclose=()=>dlg.remove();
+ dlg.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{dlg.close();if(i<portraits.length)done(i)})
 }
 let audioCtx,bank={},soundOn=localStorage.getItem('jt-sound')!=='off';
-function joinURL(code){return location.origin+location.pathname+'#sala='+encodeURIComponent(code)}
+function joinURL(code){return location.origin+location.pathname+'?v=29#sala='+encodeURIComponent(code)}
 function qr(code){
  const q=new QRCode(-1,0);q.addData(joinURL(code));q.make();let n=q.getModuleCount(),path='';
  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))path+='M'+x+' '+y+'h1v1h-1z';
