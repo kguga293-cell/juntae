@@ -22,10 +22,10 @@ function playCue(id){
  try{
  if(!audioCtx){audioCtx=new AudioContext();for(const n of ['tap','win','time'])bank[n]=fetch('assets-sfx-'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>audioCtx.decodeAudioData(b)).catch(()=>null)}
  if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
- bank[id].then(b=>{if(!b||!soundOn)return;const src=audioCtx.createBufferSource(),level=audioCtx.createGain();level.gain.value=id==='tap'?.24:.45;src.buffer=b;src.connect(level).connect(audioCtx.destination);src.start()});
+ bank[id].then(b=>{if(!b||!soundOn)return;const src=audioCtx.createBufferSource(),level=audioCtx.createGain();level.gain.value=(id==='tap'?.24:.45)*load('jt-volume',80)/100;src.buffer=b;src.connect(level).connect(audioCtx.destination);src.start()});
  }catch{}
 }
-document.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('#jtSound'))playCue('tap')},true);
+document.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('#audioSet'))playCue('tap')},true);
 function joinURL(code){return location.origin+location.pathname+'#sala='+encodeURIComponent(code)}
 function qr(code){
  const q=new QRCode(-1,0);q.addData(joinURL(code));q.make();let n=q.getModuleCount(),path='';
@@ -76,16 +76,6 @@ function couchGame(id){
  setBody(turn(p,'Artista')+round('SÓ PARA O ARTISTA','Esconda a tela')+controls(btn('seeWord','Ver palavra')));
  on('seeWord',()=>{setBody(round('MEMORIZE',item[2])+controls(btn('drawGo','Ocultar e desenhar')));on('drawGo',go)})
 }
-function homeExtras(){
- const update=()=>{
- $('#jtSound').textContent=soundOn?'Som ligado':'Sem som';
- $('#jtSound').setAttribute('aria-pressed',soundOn);
- $('#topFace').innerHTML=portrait(myIcon());
- };
- update();
- on('jtSound',()=>{soundOn=!soundOn;localStorage.setItem('jt-sound',soundOn?'on':'off');update();if(soundOn)playCue('tap')});
- on('jtTV',tvPair);
-}
 function tvPair(){
  showModal('Modo TV','🌐','<div class="round-card"><span class="overline">TELA COMPARTILHADA</span><div class="prompt smallPrompt">Conecte sua sala</div><p>Crie a sala no celular. Em “Conectar uma TV”, veja o código de 12 caracteres e digite aqui.</p></div><form id="tvPair"><input class="textinput" id="tvPin" autocomplete="off" required maxlength="12" pattern="[A-Fa-f0-9]{12}" placeholder="Código de tela" aria-label="Código de tela"><p id="tvError" role="status"></p>'+controls(btn('tvConnect','Conectar TV'))+'</form>'+controls(btn('tvSim','Ver demonstração','secondary')));
  on('tvSim',()=>{closeModal();tvWatch(null,screenDemo())});
@@ -135,4 +125,9 @@ function packInk(lines){return lines.map(l=>l.map(n=>String.fromCharCode(128+Mat
 function unpackInk(v){
  if(typeof v!=='string'||v.length>3800)return [];
  return v.split('|').map(x=>Array.from(x,t=>t.charCodeAt(0)-128)).filter(l=>l.length>=3&&l.length%2===1&&l[0]<7&&l.every(n=>n>=0&&n<=800))
+}
+
+function homeExtras(){
+ $('#topFace').dataset.rim=load('jt-frame-'+(user?.id||'guest'),'gold');
+ $('#topFace').innerHTML=portrait(myIcon());
 }

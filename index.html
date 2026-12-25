@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#082b75"><meta name="description" content="Treze jogos de festa para competir, rir e jogar com amigos.">
 <title>Juntaê — Perto ou longe, a diversão nos reúne</title>
-<link rel="manifest" href="manifest.webmanifest?v=18"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Juntaê"><link rel="apple-touch-icon" href="assets-juntae-180.png"><link rel="icon" href="assets-juntae-64.png"><link rel="stylesheet" href="style.css">
-<script defer src="config.js"></script><script defer src="data.js?v=18"></script><script defer src="vendor-qr.js"></script><script defer src="extra.js?v=18"></script><script defer src="party.js?v=18"></script><script defer src="app.js?v=18"></script><script defer src="online.js?v=18"></script>
-<link rel="stylesheet" href="arcade.css?v=18"><link rel="stylesheet" href="flash.css?v=18"><link rel="stylesheet" href="extra.css?v=18"><link rel="stylesheet" href="studio.css?v=18"><script defer src="studio.js?v=18"></script></head>
+<link rel="manifest" href="manifest.webmanifest?v=19"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Juntaê"><link rel="apple-touch-icon" href="assets-juntae-180.png"><link rel="icon" href="assets-juntae-64.png"><link rel="stylesheet" href="style.css">
+<script defer src="config.js"></script><script defer src="data.js?v=19"></script><script defer src="vendor-qr.js"></script><script defer src="extra.js?v=19"></script><script defer src="party.js?v=19"></script><script defer src="app.js?v=19"></script><script defer src="online.js?v=19"></script>
+<link rel="stylesheet" href="arcade.css?v=19"><link rel="stylesheet" href="flash.css?v=19"><link rel="stylesheet" href="extra.css?v=19"><link rel="stylesheet" href="studio.css?v=19"><script defer src="studio.js?v=19"></script></head>
 <body>
 <header class="topbar">
 <button class="brand" id="brand" aria-label="Juntaê · Início"><img src="arena.webp" alt="Juntaê" fetchpriority="high"></button>
@@ -16,7 +16,7 @@
 <button id="onlineNav"><i class="glyph globe"></i>Online</button>
 <button data-page="scores"><i class="glyph cup"></i>Placar</button>
 </nav>
-<div class="top-actions"><span id="statusText" hidden></span><button class="top-btn" id="playerBtn" aria-label="Gerenciar jogadores"><i class="glyph users"></i><strong id="playerCount">0</strong></button><button class="profile" id="accountBtn" aria-label="Meu perfil"><span id="topFace"></span><span id="accountName">Entrar</span></button><button id="gear" aria-label="Configurações"></button></div></header>
+<div class="top-actions"><span id="statusText" hidden></span><button class="top-btn" id="playerBtn" aria-label="Gerenciar jogadores"><i class="glyph users"></i><strong id="playerCount">0</strong></button><button class="profile" id="accountBtn" aria-label="Meu perfil"><span id="topFace" class="medal"></span><span class="identity"><small>MEU PERFIL</small><span id="accountName">Convidado</span></span></button><button id="gear" aria-label="Configurações"></button></div></header>
 <div class="shell">
 <main id="main">
 <section id="homeTop">
@@ -25,7 +25,6 @@
 <div class="mode-buttons"><button class="primary big" id="randomBtn"><i class="glyph pad"></i>Um celular</button><button class="primary big" id="togetherBtn"><i class="glyph users"></i>Juntos</button><button class="secondary big" id="onlineBtn"><i class="glyph globe"></i>À distância</button></div></div>
 <div class="hero-art"><div class="hero-mascots"></div></div>
 </div>
-<div class="jtMenu"><button id="jtTV"><i class="tvIcon"></i>Modo TV</button><button id="jtSound">Som</button></div>
 <button class="demo-entry" id="demoEntry"><i class="glyph users"></i> Simular sala online <span>JOGUE SÓ</span></button>
 <div class="sectionbar"><h2>Escolha um jogo</h2><button class="ghost" id="showAll"><i class="glyph dice"></i>Aleatório</button></div>
 </section>

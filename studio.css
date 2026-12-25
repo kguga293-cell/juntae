@@ -29,3 +29,38 @@
 .topbar .brand img{height:56px}
 }
 @media(max-width:365px){#accountName{display:none}#accountBtn{padding-inline:6px}}
+body:after{content:"";pointer-events:none;position:fixed;inset:0;z-index:2147483646;background:rgb(0 0 0 / calc(1 - var(--light,1)))}
+dialog{filter:brightness(var(--light,1))}
+#accountBtn{overflow:visible;padding:0 10px 0 3px;gap:8px;max-width:172px;background:linear-gradient(168deg,#234ba8 44%,#142d76 45%);border-color:#051236}
+.identity{min-width:0;display:grid;text-align:left;line-height:1.05}
+.identity small,.playerBanner small{font:13px var(--face);color:#ffdf58;letter-spacing:.6px;text-shadow:0 2px #071038}
+.medal{--a:#fffab5;--b:#ffbf14;--c:#c55005;--d:#ffed55;--s:48px;position:relative;display:grid;place-items:center;flex:none;width:var(--s);height:var(--s);min-height:0;padding:0;border:0;border-radius:29%;background:linear-gradient(135deg,var(--a),var(--b) 29%,var(--c) 48%,var(--d) 51%,var(--b) 74%,var(--c));box-shadow:0 0 0 3px #081134,inset 0 3px #fff9,inset 0 -4px #4c164755,0 5px #071436}
+[data-rim=ice]{--a:white;--b:#48ebff;--c:#0466cb;--d:#c2faff}
+[data-rim=ruby]{--a:#ffe9cd;--b:#ff4d66;--c:#a60d36;--d:#ffac93}
+[data-rim=nova]{--a:#ffddff;--b:#ce69ff;--c:#5024be;--d:#ff94eb}
+#topFace{display:grid;margin-left:-6px}
+.medal .portrait,#topFace .portrait{width:77%;border-radius:24%;box-shadow:0 0 0 2px #131644;background-color:#228cff}
+.medal:after{content:'';position:absolute;width:24%;height:24%;right:-7%;bottom:-5%;background:var(--a);clip-path:polygon(50% 0,65% 34%,100% 50%,65% 65%,50% 100%,34% 65%,0 50%,34% 34%)}
+.playerBanner{display:flex;align-items:center;justify-content:center;gap:22px;padding:27px 12px 22px;border:3px solid #061339;border-radius:16px;background:repeating-conic-gradient(from 5deg at 28% 50%,#ffffff13 0 11deg,transparent 11deg 24deg),radial-gradient(circle at 28% 50%,#21dcff,#4957cd 48%,#331383)}
+#bigFace{--s:clamp(80px,23vw,112px);transform:rotate(-5deg)}
+#bigFace:before{content:'';background:url(assets-ui-crown.webp) center/contain no-repeat;width:54%;height:50%;position:absolute;left:-12%;top:-30%;transform:rotate(-19deg)}
+.playerBanner>div{min-width:0;text-align:left}
+.playerBanner strong{display:block;color:white;font:clamp(22px,6vw,31px) var(--face);text-shadow:0 3px #0a1547;overflow-wrap:anywhere}
+#chooseMe{background:#142875;border:2px solid #060f44;border-radius:9px;color:white;font:16px var(--face);padding:6px 10px;margin-top:6px}
+.rimTitle,.meter span{display:flex;justify-content:space-between;font:20px var(--face);color:white;text-shadow:0 2px #090f46}
+.rimTitle{margin:17px 3px 10px}
+#rimName,.meter output{color:#ffe269}
+.rimList{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.rimList button{display:grid;justify-items:center;gap:10px;padding:10px 0 6px;background:#10297f;border:3px solid #08174b;color:white;font:clamp(13px,3.6vw,17px) var(--face);border-radius:12px}
+.rimList .medal{--s:clamp(35px,11vw,55px)}
+.rimList [aria-pressed=true]{background:#246ee0;border-color:#ffdc42;box-shadow:0 3px #b96a04}
+.devicePrefs{display:grid;gap:10px}
+.devicePrefs .jtMenu{margin:0}
+.meter{display:block;padding:10px 14px 3px;background:#102a80;border:3px solid #061339;border-radius:13px}
+.meter input{width:100%;display:block;appearance:none;height:36px;background:transparent;cursor:pointer;margin:2px 0}
+.meter input::-webkit-slider-runnable-track{height:14px;background:linear-gradient(to right,#ffcf2c var(--pct),#071946 var(--pct));border:2px solid #050e35;border-radius:10px}
+.meter input::-webkit-slider-thumb{appearance:none;width:26px;height:26px;background:linear-gradient(white,#8edfff);border:3px solid #050e35;border-radius:9px;margin-top:-8px;box-shadow:inset 0 -4px #306cca}
+.meter input::-moz-range-track{background:#071946;height:12px}
+.meter input::-moz-range-progress{background:#ffcf2c;height:12px}
+@media(max-width:760px){#accountBtn{max-width:122px;padding-right:6px}#topFace{--s:41px}.identity small{font-size:10px}.identity{font-size:14px}}
+@media(max-width:365px){.identity{display:none}#accountBtn{padding:0;border:none}#topFace{margin:0}}
