@@ -143,3 +143,7 @@ dialog.jt-picker .faces .portrait{width:100%;outline:none;box-shadow:none;border
 .jt-picker .faces button[hidden]{display:none!important}
 .jt-picker .faces{align-content:start}
 @media(max-height:460px){dialog.jt-picker h2{padding:6px;margin-bottom:6px;font-size:18px}.jt-picker .faceTabs button{min-height:32px}.jt-picker .faces{margin-bottom:5px}}
+dialog.jt-picker[open] .faces{display:flex;flex-flow:row wrap;align-items:flex-start;align-content:flex-start}
+dialog.jt-picker[open] .faces button{flex:0 0 calc((100% - 21px)/4);height:auto;box-sizing:border-box;position:relative}
+dialog.jt-picker[open] .faces button .portrait{position:absolute;inset:0;width:100%;height:100%}
+@media(max-height:480px) and (orientation:landscape){dialog.jt-picker[open] .faces button{flex-basis:calc((100% - 35px)/6)}}
