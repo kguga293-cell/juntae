@@ -17,15 +17,6 @@ function pickIcon(selected,done){
  dlg.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{dlg.close();if(i<20)done(i)})
 }
 let audioCtx,bank={},soundOn=localStorage.getItem('jt-sound')!=='off';
-function playCue(id){
- if(!soundOn||!window.AudioContext)return;
- try{
- if(!audioCtx){audioCtx=new AudioContext();for(const n of ['tap','win','time'])bank[n]=fetch('assets-sfx-'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>audioCtx.decodeAudioData(b)).catch(()=>null)}
- if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
- bank[id].then(b=>{if(!b||!soundOn)return;const src=audioCtx.createBufferSource(),level=audioCtx.createGain();level.gain.value=(id==='tap'?.24:.45)*load('jt-volume',80)/100;src.buffer=b;src.connect(level).connect(audioCtx.destination);src.start()});
- }catch{}
-}
-document.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('#audioSet'))playCue('tap')},true);
 function joinURL(code){return location.origin+location.pathname+'#sala='+encodeURIComponent(code)}
 function qr(code){
  const q=new QRCode(-1,0);q.addData(joinURL(code));q.make();let n=q.getModuleCount(),path='';

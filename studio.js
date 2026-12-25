@@ -50,10 +50,10 @@ function preferences(){
  }
  for(const key of ['volume','light']){
   const input=$('#set-'+key);
-  input.oninput=()=>{save('jt-'+key,Number(input.value));refresh()};
+  input.oninput=()=>{save('jt-'+key,Number(input.value));syncAudio();refresh()};
   if(key==='volume')input.onchange=()=>{if(soundOn)playCue('tap')}
  }
- function audio(v){soundOn=v;localStorage.setItem('jt-sound',v?'on':'off');if(v)playCue('tap')}
+ function audio(v){soundOn=v;syncAudio();localStorage.setItem('jt-sound',v?'on':'off');if(v)playCue('tap')}
  refresh();on('audioSet',()=>{audio(!soundOn);refresh()});on('jtTV',tvPair);
  on('motionSet',()=>{save('jt-reduce',!load('jt-reduce',false));refresh()});
  on('restorePrefs',()=>{save('jt-volume',80);save('jt-light',100);save('jt-reduce',false);audio(true);preferences()});
