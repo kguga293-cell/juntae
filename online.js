@@ -305,7 +305,7 @@ case'memory':h+='<div class="notice" id="onlineMemoryMessage">Rodada '+s.level+'
 case'blind':if(!s.submitted.includes(me())){h+='<div class="room-wait" id="blindWait">'+(blindStart?'Cronômetro rodando…':'Inicie quando estiver pronto.')+'</div>';if(!blindStart)add('onlineBlindStart','Iniciar cronômetro',()=>{blindStart=performance.now();lastRender='';render()});else add('onlineBlindEnd','PARAR!',()=>{const elapsed=(performance.now()-blindStart)/1000;blindStart=0;send('blind',{elapsed})},'danger')}else h+='<div class="room-wait">Tempo enviado · '+s.submitted.length+'/'+s.players.length+'</div>';break;
 case'lightning':h+='<div class="hint">Palavras usadas: '+esc([...s.words,...(s.lapWords||[])].join(', ')||'nenhuma')+'</div>';if(own){h+=formText('lightningWord','Digite uma palavra','Enviar palavra');binds.push(()=>bindForm('lightningWord','word'));add('lightningGiveUp','Travei!',()=>send('giveup'),'danger')}else h+=waitText(s);break;
 }
-h+=buttonActions(acts);if(host()&&!demo)h+=controls(btn('abortRound','Voltar ao lobby','ghost'));setBody(h);bindLeave();binds.forEach(f=>f());bindActions(acts);on('abortRound',lobby);startClock(s)}
+h+=buttonActions(acts);if(host()&&!demo)h+=controls(btn('abortRound','Voltar ao lobby','ghost'));setBody(h);if(s.game==='bomb'&&!s.review)$('#modalBody').firstElementChild?.setAttribute('data-burning','');bindLeave();binds.forEach(f=>f());bindActions(acts);on('abortRound',lobby);startClock(s)}
 function guessFeed(s){return s.chat.slice(-4).map(x=>esc(name(x.user))+' · '+esc(x.text)).join('<br>')||'Aguardando palpites…'}
 async function queueDrawing(round,lines){
  const data=packInk(lines);
@@ -319,13 +319,21 @@ async function queueDrawing(round,lines){
  catch{if(roomOpen&&!demo&&snapshot?.state.round===round){pendingInk??=packet;await new Promise(r=>setTimeout(r,1200))}}
  }}finally{uploading=false}
 }
-function render(){if(!roomOpen||!snapshot||!modal.open)return;const s=snapshot.state;const key=String(snapshot.closed)+':'+snapshot.revision+':'+snapshot.members.map(x=>[x.id,x.avatar,s.phase==='lobby'&&x.away].join('-')).join(',')+':'+snapshot.host+':'+(snapshot.screen||'')+':'+s.phase;if(key===lastRender)return;lastRender=key;if(localRound!==s.round){localRound=s.round;onlineDraft={};blindStart=0;memoryInput=[];memoryShown=''}
+let fxOnlineKey='';
+function roomSound(s){
+ const key=[s.game,s.round,s.phase,!!s.review,s.revealed?.length].join('|');
+ if(key===fxOnlineKey)return;
+ fxOnlineKey=key;
+ if(s.game==='cards'&&s.phase==='play')playCue(s.revealed?.length?'snap':'shuffle');
+ if(s.game==='bomb'&&s.phase==='play'&&s.review)playCue('boom');
+}
+function render(){if(!roomOpen||!snapshot||!modal.open)return;const s=snapshot.state;const key=String(snapshot.closed)+':'+snapshot.revision+':'+snapshot.members.map(x=>[x.id,x.avatar,s.phase==='lobby'&&x.away].join('-')).join(',')+':'+snapshot.host+':'+(snapshot.screen||'')+':'+s.phase;if(key===lastRender)return;lastRender=key;if(!snapshot.closed)roomSound(s);if(localRound!==s.round){localRound=s.round;onlineDraft={};blindStart=0;memoryInput=[];memoryShown=''}
 if(snapshot.closed){setBody(round('SALA ENCERRADA','Até a próxima!')+controls(btn('closeOnline','Voltar')));on('closeOnline',()=>{save('ff-room-'+me(),null);roomId=null;closeModal()});return}
 const canvas=$('.sketch');
 if(s.phase==='play'&&s.game==='draw'&&canvas?.dataset.round===s.round&&canvas.dataset.owner===me()){
  if(s.turn!==me())paint(canvas,s.lines);$('#guessFeed').innerHTML=guessFeed(s);return;
 }
-if(s.phase==='lobby')lobbyUI();else if(s.phase==='play')renderPlay(s);else if(s.phase==='result'){if(lastWin!==s.round){lastWin=s.round;playCue(s.prompt==='Tempo esgotado'?'time':'win')}clearInterval(localTimer);setBody(onlineHeader()+round('RESULTADO',s.prompt,(s.game==='cards'?'<div class="final-card">'+playingCard(s.revealed.at(-1),'exploded',true,true,true)+'</div>':'')+'<p>'+esc(s.detail||'')+'</p>',true)+(s.admin?adminPanel(s):'')+scoreHTML(s)+(demo?controls(btn('practiceAgain','Nova partida')):host()?controls(btn('returnLobby','Voltar ao lobby')):'<div class="room-wait">Aguardando uma nova rodada.</div>'));bindLeave();if(s.admin)bindElection(s);if(demo)on('practiceAgain',practiceLobby);else on('returnLobby',lobby)}}
+if(s.phase==='lobby')lobbyUI();else if(s.phase==='play')renderPlay(s);else if(s.phase==='result'){if(lastWin!==s.round){lastWin=s.round;if(s.game==='cards'){playCue('snap');playCue('blast')}else playCue(/BOOM/.test(s.prompt)?'boom':s.prompt==='Tempo esgotado'?'time':'win')}clearInterval(localTimer);setBody(onlineHeader()+round('RESULTADO',s.prompt,(s.game==='cards'?'<div class="final-card">'+playingCard(s.revealed.at(-1),'exploded',true,true,true)+'</div>':'')+'<p>'+esc(s.detail||'')+'</p>',true)+(s.admin?adminPanel(s):'')+scoreHTML(s)+(demo?controls(btn('practiceAgain','Nova partida')):host()?controls(btn('returnLobby','Voltar ao lobby')):'<div class="room-wait">Aguardando uma nova rodada.</div>'));bindLeave();if(s.admin)bindElection(s);if(demo)on('practiceAgain',practiceLobby);else on('returnLobby',lobby)}}
 function finishVotes(s,m){const votes=Object.values(m.votes||{}),counts={};votes.forEach(v=>counts[v]=(counts[v]||0)+1);const max=Math.max(0,...Object.values(counts)),winners=Object.keys(counts).filter(id=>counts[id]===max),win=winners.length===1&&winners[0]===m.impostor;if(win)s.players.filter(x=>x.id!==m.impostor).forEach(x=>award(s,x.id));else award(s,m.impostor,2);result(s,win?'Impostor descoberto!':'O impostor venceu!',name(m.impostor)+' era o impostor. Palavra: '+m.word)}
 function stopScore(s,m){
 if(s.admin&&s.sheet===undefined){s.sheet=0;delete s.deadline;delete s.duration;nextSheet(s,m);return}

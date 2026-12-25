@@ -94,7 +94,7 @@ function tvWatch(key,data){
  stage.innerHTML=lobby?'<h2>Entre pelo celular</h2>'+qr(d.code)+'<h1>'+esc(d.code)+'</h1>':
  '<h2>'+esc(game?.name)+' · Rodada '+esc(d.round)+'</h2>'+(done?'<div class="trophy"><i class="glyph cup"></i></div>':'<h3>'+(d.game==='emoji'||d.game==='stop'?'Todos jogam':'Vez de '+esc(d.turn))+'</h3>')+'<h1 id="tvQuestion"></h1>'+(d.deadline?'<b id="tvTime"></b>':'')+(d.lines&&!done?board(false):'')+'<p>'+esc(d.detail||d.categories?.join(' • ')||'')+'</p>';
  tick();if(d.lines&&!done)paint(stage.querySelector('canvas'),d.lines);
- if(done&&seenWin!==d.round){seenWin=d.round;playCue('win')}
+ if(done&&seenWin!==d.round){seenWin=d.round;playCue(['bomb','cards'].includes(d.game)?'boom':'win')}
  }
  if(!key)$('#tvStatus').textContent='DEMONSTRAÇÃO';
  show(data);let clock=setInterval(tick,100),pollTV=setInterval(async()=>{

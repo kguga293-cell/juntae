@@ -222,12 +222,13 @@ function localBomb(){
      on('passBomb',()=>{rows.push({id:current().id,text});nextPlayer();draw()});
    }
    draw();later(()=>{
-     const loser=current();
+     playCue('boom');const loser=current();
      localSheet(rows,()=>{
        const winners=s.players.filter(p=>p.id!==loser.id&&!rows.some(r=>r.id===p.id&&!r.ok));
        winners.forEach(p=>points(p,1));recordRound();
-       finish('BOOM!',loser.name+' ficou com a bomba. '+(winners.length?'Ganharam 1 ponto: '+winners.map(p=>p.name).join(', ')+'.':'Ninguém pontuou.'),localBomb);
+       finish('Resultado da rodada',loser.name+' ficou com a bomba. '+(winners.length?'Ganharam 1 ponto: '+winners.map(p=>p.name).join(', ')+'.':'Ninguém pontuou.'),localBomb);
      },[],loser.name+' ficou com a bomba. Quem teve resposta recusada não pontua.');
    },s.settings.duration*(400+Math.random()*600));
  });
 }
+

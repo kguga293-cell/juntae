@@ -1,21 +1,45 @@
 'use strict';
 let fxBus,fxStamp={},fxSource;
+const foley=['pull','snap','blast','fuse','shuffle','pencil','clock'];
+let burning=null,fusePending=false;
+function checkFuse(){
+ const active=!document.hidden&&soundOn&&load('jt-volume',80)>0&&document.querySelector('dialog[open] #modalBody :is(.bomb-stage .bomb,[data-burning])');
+ if(!active){
+  if(burning){const {src,level}=burning;burning=null;level.gain.setTargetAtTime(0,audioCtx.currentTime,.018);src.stop(audioCtx.currentTime+.09)}
+  return
+ }
+ if(burning||fusePending||!bank.fuse)return;
+ fusePending=true;
+ bank.fuse.then(b=>{
+  if(!b)return;
+  const src=audioCtx.createBufferSource(),level=audioCtx.createGain();
+  src.buffer=b;src.loop=true;level.gain.value=0;
+  level.gain.setTargetAtTime(.105,audioCtx.currentTime,.08);
+  src.connect(level).connect(fxBus);src.start();burning={src,level};checkFuse()
+ }).finally(()=>{fusePending=false})
+}
+document.addEventListener('visibilitychange',checkFuse);
 const sounds={
+ pull:['pull',1,.42],snap:['snap',1,.38],shuffle:['shuffle',1,.34],blast:['blast',1,.62],
  tap:['tap',1,.24],open:['fx0',1.45,.095],close:['fx0',1.95,.07],flip:['fx1',1.15,.46],
- pass:['fx1',1.58,.34],paint:['fx1',2.1,.19],boom:['fx2',1,.88],point:['fx3',1.78,.19],
+ pass:['fx1',1.58,.34],paint:['pencil',1,.23],boom:['blast',1,.62],point:['fx3',1.78,.19],
  win:['win',1,.42],time:['time',1,.31],miss:['fx0',.74,.12],go:['fx3',1.28,.16],
- tick:['tap',1.65,.2],choose:['tap',1.32,.27],stop:['tap',.64,.37],notice:['fx0',1.72,.085]
+ tick:['clock',1,.27],choose:['tap',1.32,.27],stop:['tap',.64,.37],notice:['fx0',1.72,.085]
 };
 function syncAudio(){
+ checkFuse();
  if(fxBus)fxBus.gain.setTargetAtTime(soundOn?load('jt-volume',80)/100:0,audioCtx.currentTime,.012)
 }
 function primeAudio(){
  if(!window.AudioContext)return;
  try{
  if(!audioCtx){
-  audioCtx=new AudioContext();fxBus=audioCtx.createGain();fxBus.connect(audioCtx.destination);syncAudio();
-  for(const name of ['tap','win','time','fx0','fx1','fx2','fx3']){
-   bank[name]=fetch((name.startsWith('fx')?'':'assets-sfx-')+name+'.mp3').then(r=>r.arrayBuffer()).then(b=>audioCtx.decodeAudioData(b)).catch(()=>null)
+  audioCtx=new AudioContext();fxBus=audioCtx.createGain();
+  const limiter=audioCtx.createDynamicsCompressor();
+  limiter.threshold.value=-9;limiter.knee.value=6;limiter.ratio.value=8;limiter.attack.value=.003;limiter.release.value=.17;
+  fxBus.connect(limiter).connect(audioCtx.destination);syncAudio();
+  for(const name of ['tap','win','time','fx0','fx1','fx3',...foley]){
+   bank[name]=fetch((foley.includes(name)?'sfx-':name.startsWith('fx')?'':'assets-sfx-')+name+'.mp3').then(r=>r.arrayBuffer()).then(b=>audioCtx.decodeAudioData(b)).catch(()=>null)
   }
  }
  if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{})
@@ -26,16 +50,21 @@ function playCue(id,rate){
  primeAudio();if(!fxBus)return;
  const now=performance.now(),last=k=>now-(fxStamp[k]??-5000);
  if(last(id)<({win:850,time:700,point:450,boom:900,open:180,paint:180,notice:240,tick:450}[id]||60))return;
- if(['win','point'].includes(id)&&last('boom')<750)return;
+ if(['boom','blast'].includes(id)&&Math.min(last('boom'),last('blast'))<950)return;
+ if(['win','point','time','notice'].includes(id)&&Math.min(last('boom'),last('blast'))<1200)return;
+ if(id==='shuffle')fxSource?.stop();
  fxStamp[id]=now;
  const [name,speed,gain]=sounds[id]||sounds.tap;
  bank[name]?.then(b=>{
   if(!b||!soundOn||document.hidden||performance.now()-now>420)return;
   if(['win','boom','miss','time'].includes(id))fxSource?.stop();
   const src=audioCtx.createBufferSource(),amp=audioCtx.createGain();
-  src.buffer=b;src.playbackRate.value=rate||speed; amp.gain.value=gain;
-  src.connect(amp).connect(fxBus);src.start();
-  if(['point','go','open','flip'].includes(id))fxSource=src
+  src.buffer=b;src.playbackRate.value=rate||speed*(['pull','snap','paint','pass'].includes(id)?.965+Math.random()*.07:1);
+  amp.gain.value=gain;
+  src.connect(amp).connect(fxBus);
+  const delay=id==='blast'?.31:id==='snap'?Math.max(.035,.18-last('pull')/1000):0;
+  src.start(audioCtx.currentTime+delay);
+  if(['point','go','open','flip','shuffle'].includes(id))fxSource=src
  }).catch(()=>{})
 }
 (()=>{
@@ -69,8 +98,11 @@ function playCue(id,rate){
  document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled||b.matches('#audioSet,.memory-pad'))return;
   const k=b.id+' '+b.textContent.trim();
-  if(b.matches('.playing-card')||/reveal|secret|verdade|desafio|dica|revelar|ver palavra/i.test(k))cue('flip');
+  if(b.matches('.playing-card'))cue('pull');
+  else if(b.closest('.deck-tabs'))cue('pass');
+  else if(/reveal|secret|verdade|desafio|dica|revelar|ver palavra/i.test(k))cue('flip');
   else if(b.matches('[data-game],#gear,#accountBtn,#jtTV,#chooseMe,#bigFace,#playerBtn,#onlineNav,#onlineBtn,#togetherBtn,#demoEntry'))cue('open');
+  else if(b.id==='newCards'||(b.id==='startGame'&&activeGame?.id==='cards'))return;
   else if(/start|começar|iniciar|armBomb|estou pronto|jogar novamente|drawGo/i.test(k))cue('go');
   else if(/skip|pular|passar|próximo|lapNext|trocar|limpar|next/i.test(k))cue('pass');
   else if(/endBlind|stopNow|parar|stop!|travar/i.test(k))cue('stop');
@@ -86,7 +118,7 @@ function playCue(id,rate){
   const n=Number(el.textContent);
   if(n===lastNum.get(el)||!el.getClientRects().length||document.querySelector('#blindWait,#endBlind,.bomb-stage'))return;
   lastNum.set(el,n);
-  if(n>0&&n<=5){cue('tick',n===1?1.95:1.52);move(el,[{scale:'1.16',color:'#ffe557'},{scale:'1'}],230)}
+  if(n>0&&n<=5){cue('tick',n===1?1.2:1);move(el,[{scale:'1.16',color:'#ffe557'},{scale:'1'}],230)}
  }
  let previous='',lastBurst=0;
  function renderFx(){
@@ -101,7 +133,7 @@ function playCue(id,rate){
   const hot=/BOOM|explodiu|encontrou a bomba|💥/i.test(prompt?.textContent||'')||panel.querySelector('.exploded');
   if(hot||/resultado|vencedor|vitória|ranking/i.test(over?.textContent||'')&&!/incorreta|anulada|errou|ninguém/i.test(prompt?.textContent||'')){
    lastBurst=performance.now();burst(panel.querySelector('.exploded')||prompt||card,!!hot);
-   if(hot){cue('boom');move(panel,[{translate:'0'},{translate:'-5px'},{translate:'5px'},{translate:'0'}])}
+   if(hot){move(panel,[{translate:'0'},{translate:'-5px'},{translate:'5px'},{translate:'0'}])}
    else if(/vencedor/i.test(over?.textContent||''))cue('win')
   }
  }
@@ -116,10 +148,10 @@ function playCue(id,rate){
    }
    if(el.id==='toast'&&m.type==='childList'){cue('notice');pop(el)}
    if(el.id==='modalBody'||el.matches('dialog[open]')||el.classList.contains('roulette'))next=true;
-   if(el.matches('dialog:not([open])'))previous='';
+   if(el.matches('dialog:not([open])')){previous='';checkFuse()}
    if(el.id==='memoryStatus'&&el.textContent.includes('Sua vez'))cue('choose')
   }
-  if(next)renderFx()
+  if(next){checkFuse();renderFx()}
  });
  watch.observe(document.body,{subtree:true,childList:true,attributes:true,attributeOldValue:true,attributeFilter:['class','open']});
 })();
