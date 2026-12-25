@@ -62,14 +62,37 @@
 #modalBody[data-theme=mime] .round-card:not(.podium23){background:radial-gradient(ellipse at top,#b84396,#601359 60%,#280d47);border-inline:9px double #ff748c}
 #modalBody[data-theme=impostor] .secret-cover{background:repeating-linear-gradient(135deg,#7027ad33 0 9px,transparent 9px 18px),#230851;border-color:#cf86ff}
 #modalBody[data-theme=lightning] .timer,#modalBody[data-theme=five] .timer{color:#fff27e;text-shadow:0 4px #bb450c,0 0 18px #ffad28}
-#modalBody .watch24{--hand:0deg;position:relative;width:clamp(144px,30dvh,210px);aspect-ratio:1;margin:36px auto 16px;border:6px solid #071138;border-radius:50%;background:radial-gradient(circle,#0b225c 0 54%,transparent 55% 63%,#07133b 64% 66%,#ffbb27 67%),repeating-conic-gradient(#86eaff 0deg 1.7deg,#0a235b 1.7deg 6deg);box-shadow:inset 0 5px 0 #fff38a,0 6px #ae4806,0 10px #030c38,0 0 32px #41bbff85;isolation:isolate}
-.watch24:before,.watch24:after{content:'';position:absolute;top:-12%;left:39%;width:22%;height:9%;box-sizing:border-box;border:4px solid #071138;border-radius:6px;background:linear-gradient(#fffcb1,#f88003);z-index:-1}
-.watch24:after{left:78%;top:1%;transform:rotate(39deg);background:#ff466b}
-.watch24 i{position:absolute;left:calc(50% - 4px);bottom:50%;height:44%;width:8px;border-radius:100% 100% 4px 4px;background:#ff5149;transform-origin:center bottom;transform:rotate(var(--hand));box-shadow:0 0 8px #ff831e}
-.watch24>div{position:absolute;inset:29% 7%;display:grid;place-content:center;text-align:center;border-radius:17px;background:linear-gradient(#020c28,#0d3870);border:3px solid #275aac;box-shadow:0 3px 0 #000a;font:clamp(23px,7vw,36px)/1.15 var(--face);color:#fff;font-variant-numeric:tabular-nums}
-.watch24 small{font:14px var(--face);letter-spacing:2px;color:#72f7fb}
+#modalBody .watch24{
+ --hand:0deg;position:relative;isolation:isolate;container-type:inline-size;
+ width:min(100%,clamp(205px,39dvh,318px));aspect-ratio:1;margin:12px auto 18px;
+ background:url(relogio39.webp) center/contain no-repeat;
+ filter:drop-shadow(0 6px 0 #040d3f99) drop-shadow(0 0 14px #0acfff55)
+}
+.watch24 i{
+ position:absolute;left:43.4%;bottom:41.3%;width:12%;height:28.8%;
+ transform-origin:center bottom;transform:rotate(var(--hand));filter:drop-shadow(0 2px 0 #01051a);
+ background:#030517;clip-path:polygon(50% 0,100% 40%,75% 39%,69% 100%,31% 100%,25% 39%,0 40%)
+}
+.watch24 i:before{
+ content:"";position:absolute;inset:11% 15% 0;background:linear-gradient(90deg,#ffb43e 0 28%,#ff4927 29% 52%,#e80b30 53% 100%);
+ clip-path:polygon(50% 0,100% 34%,69% 32%,62% 100%,38% 100%,31% 32%,0 34%)
+}
+.watch24>div{
+ position:absolute;inset:47.2% 24% 29.8% 23%;display:grid;place-content:center;text-align:center;
+ border:1.25cqw solid #020617;border-radius:4cqw;background:linear-gradient(165deg,#153976 0 44%,#092055 45%);
+ box-shadow:inset 0 0 0 .7cqw #398bd9,0 1.1cqw #0009;
+ color:white;font:24px/1 var(--face);font-variant-numeric:tabular-nums;text-shadow:0 .9cqw #010620
+}
+#modalBody .watch24 small{font:5cqw/1.1 var(--face);letter-spacing:.4cqw;color:#6efaff}
+#modalBody .watch24 output{white-space:nowrap;font:10cqw/1.08 var(--face);letter-spacing:0;color:white}
 .watch24.covered i{visibility:hidden}
-.watch24.covered>div{transform:rotate(-6deg);background:repeating-linear-gradient(135deg,#121337 0 8px,#171a43 8px 16px);border-color:#ffae23}
+.watch24.covered>div{
+ transform:rotate(-6deg);background:repeating-linear-gradient(135deg,#131332 0 8px,#1d2653 8px 16px);
+ border-color:#050623;box-shadow:inset 0 0 0 1cqw #ffb712,0 1.2cqw #000a
+}
+#modalBody .watch24.covered small{color:#ffde41}
+#modalBody .watch24.covered output{letter-spacing:1.3cqw;padding-left:1.3cqw}
+
 .end24 p{text-align:center}
 .end24 button{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;width:100%;background:#102967;border:2px solid #071744;color:#fff;border-radius:12px;padding:12px 10px;margin:5px 0;text-align:left;font-size:17px}
 .end24 button b{overflow-wrap:anywhere}
