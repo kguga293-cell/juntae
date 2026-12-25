@@ -31,6 +31,10 @@ function btn(id,label,style='primary'){return '<button class="'+style+'" id="'+i
 function on(id,fn){const el=$('#'+id);if(el)el.onclick=fn}
 function val(id){return $('#'+id)?.value}
 function input(id,label,type='text',placeholder='',extra=''){return '<label class="field" for="'+id+'">'+label+'<input id="'+id+'" type="'+type+'" placeholder="'+esc(placeholder)+'" '+extra+'></label>'}
+const lightningSeconds=[5,8,12,15,20,25,30];
+function lightningPicker(id,selected=5){
+ return select(id,'Tempo por jogador',lightningSeconds.map(n=>[n,n+' segundos']),selected)
+}
 function select(id,label,values,selected){return '<label class="field" for="'+id+'">'+label+'<select id="'+id+'">'+values.map(v=>{let a=Array.isArray(v)?v:[v,v];return '<option value="'+esc(a[0])+'" '+(String(a[0])===String(selected)?'selected':'')+'>'+esc(a[1])+'</option>'}).join('')+'</select></label>'}
 function playerColor(p){return colors[(Number(p?.color)||0)%colors.length]}
 function playerLabel(p){return '<span class="player-name">'+portrait(p.avatar??group.indexOf(p))+'<b>'+esc(p.name)+'</b></span>'}
@@ -54,7 +58,7 @@ let opts='';if(id==='truth')opts=select('level','Nível',[['leve','Leve'],['medi
 if(id==='who'||id==='mime'){opts=select('category','Categoria',['Todas',...Object.keys(D.words)],'Todas')+select('duration','Tempo por rodada',[[30,'30 segundos'],[60,'60 segundos'],[90,'90 segundos']],60)}
 if(id==='stop')opts=select('duration','Tempo da rodada',[[60,'1 minuto'],[90,'1 minuto e 30 segundos'],[120,'2 minutos']],90);
 if(id==='blind')opts=select('target','Tempo-alvo',[[5,'5 segundos'],[10,'10 segundos'],[15,'15 segundos']],10);
-if(id==='lightning')opts=select('duration','Tempo por jogador',[[5,'5 segundos'],[8,'8 segundos'],[12,'12 segundos']],5);
+if(id==='lightning')opts=lightningPicker('duration');
 if(id==='cards')opts=deckPicker('deckSize',group.length);
 if(id==='bomb')opts=select('duration','Duração máxima (secreta)',[[20,'Curta · até 20s'],[40,'Normal · até 40s'],[60,'Longa · até 60s']],40);
 if(id==='draw'||id==='emoji'){const [,label,values,def]=localOptions[id];opts=select('duration',label,values.map(v=>[v,v+' segundos']),def)}
