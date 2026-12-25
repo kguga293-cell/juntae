@@ -31,6 +31,40 @@ function btn(id,label,style='primary'){return '<button class="'+style+'" id="'+i
 function on(id,fn){const el=$('#'+id);if(el)el.onclick=fn}
 function val(id){return $('#'+id)?.value}
 function input(id,label,type='text',placeholder='',extra=''){return '<label class="field" for="'+id+'">'+label+'<input id="'+id+'" type="'+type+'" placeholder="'+esc(placeholder)+'" '+extra+'></label>'}
+// The training room uses M. Each category carries a matching sample answer.
+const topics41=[
+ ['Minha sogra é…','Maravilhosa'],['Animal','Macaco'],['Objeto','Mesa'],['Parte do corpo humano','Mão'],
+ ['Artista','Marisa Monte'],['Filme','Matrix'],['Novela','Mulheres de Areia'],['Desenho animado','Mundo Bita'],
+ ['País','México'],['Time de futebol / seleção','Marrocos'],['Nome','Marina'],['Cidade','Manaus'],
+ ['Fruta','Manga'],['Comida','Macarrão'],['Profissão','Médico'],['Cor','Marrom'],
+ ['Série','Manifest'],['Marca','Motorola'],['Estado brasileiro','Maranhão'],['Bebida','Mate'],
+ ['Esporte','Motocross'],['Meio de transporte','Moto'],['Roupa / acessório','Meia'],['Música','Metamorfose Ambulante'],
+ ['Instrumento musical','Maracá'],['Flor / planta','Margarida'],['Personagem','Mônica'],['Carro','Mustang'],
+ ['Doce','Mousse'],['Algo que tem na escola','Mochila'],['Verbo','Mergulhar'],['Lugar','Museu']
+];
+D.stop=topics41.map(([label])=>label);
+function cleanStop41(list){
+ return [...new Set(Array.isArray(list)?list:[])].filter(x=>D.stop.includes(x)).slice(0,15)
+}
+function chooseStop41(list){
+ const picked=cleanStop41(list);return picked.length?picked:shuffle(D.stop).slice(0,5)
+}
+function readStop41(){return $$('[data-stop41][aria-pressed=true]').map(b=>D.stop[+b.dataset.stop41])}
+function countStop41(n){return n?n+' de 15 selecionadas':'Sorteio de 5 categorias'}
+function picker41(list=[]){
+ const picked=cleanStop41(list);
+ return '<details class="pick41"><summary>Escolher categorias <span id="count41" aria-live="polite">'+countStop41(picked.length)+'</span></summary><p>Marque até 15. Sem marcações, o jogo sorteia 5.</p><button type="button" id="reset41">Limpar e usar sorteio</button><div>'+D.stop.map((x,i)=>'<button type="button" data-stop41="'+i+'" aria-pressed="'+picked.includes(x)+'">'+esc(x)+'</button>').join('')+'</div></details>'
+}
+body.addEventListener('click',e=>{
+ const b=e.target.closest('[data-stop41],#reset41');if(!b)return;
+ if(b.id==='reset41')$$('[data-stop41]').forEach(x=>x.setAttribute('aria-pressed','false'));
+ else{
+  const enable=b.getAttribute('aria-pressed')!=='true';
+  if(enable&&readStop41().length>=15){toast('Máximo de 15. Desmarque uma para trocar.');return}
+  b.setAttribute('aria-pressed',String(enable))
+ }
+ $('#count41').textContent=countStop41(readStop41().length)
+});
 const blindRange38=Array.from({length:300},(_,i)=>i+1);
 function goal38(x){return Math.min(300,Math.max(1,Math.round(Number(x)||10)))}
 function goalLabel38(x){
@@ -80,18 +114,18 @@ function setupGame(id){const g=D.games.find(x=>x.id===id);if(!g)return;activeGam
 if(group.length<g.min){showModal(g.name,g.emoji,'<p>'+esc(g.rules)+'</p><div class="notice">Este jogo precisa de pelo menos '+g.min+' jogador(es). Monte seu grupo abaixo.</div><div id="groupSetup"></div>');playerManager('groupSetup',()=>{if(group.length>=g.min)setupGame(id);else toast('Adicione pelo menos '+g.min+' jogadores.')});return}
 let opts='';if(id==='truth')opts=select('level','Nível',[['leve','Leve'],['medio','Médio'],['intenso','Intenso']], 'leve');
 if(id==='who'||id==='mime'){opts=select('category','Categoria',['Todas',...Object.keys(D.words)],'Todas')+select('duration','Tempo por rodada',[[30,'30 segundos'],[60,'60 segundos'],[90,'90 segundos']],60)}
-if(id==='stop')opts=select('duration','Tempo da rodada',[[60,'1 minuto'],[90,'1 minuto e 30 segundos'],[120,'2 minutos']],90);
+if(id==='stop')opts=select('duration','Tempo da rodada',[[60,'1 minuto'],[90,'1 minuto e 30 segundos'],[120,'2 minutos']],90)+picker41();
 if(id==='blind')opts=blindPicker38(load('jt-prefs',{}).blind);
 if(id==='lightning')opts=lightningPicker('duration');
 if(id==='cards')opts=deckPicker('deckSize',group.length);
 if(id==='bomb')opts=select('duration','Duração máxima (secreta)',[[20,'Curta · até 20s'],[40,'Normal · até 40s'],[60,'Longa · até 60s']],40);
 if(id==='draw')opts=setup37();if(id==='emoji'){const [,label,values,def]=localOptions[id];opts=select('duration',label,values.map(v=>[v,v+' segundos']),def)}
-opts+=adminPicker(g,group);showModal(g.name,g.emoji,guide(g)+(opts?'<details class="adjust" '+(['cards','draw','blind'].includes(id)?'open':'')+'><summary>Ajustes da partida</summary><div class="setup">'+opts+'</div></details>':'')+'<div class="turn"><span><i class="glyph users"></i> '+group.length+' no grupo</span><span>'+esc(g.players)+'</span></div>'+(g.kind==='party'?'<div class="hint">Penalidades são simbólicas: pontos, ou uma brincadeira voluntária. Bebidas nunca são obrigatórias.</div>':'')+controls(btn('editGroup','Editar grupo','ghost'),btn('startGame','COMEÇAR')));
+opts+=adminPicker(g,group);showModal(g.name,g.emoji,guide(g)+(opts?'<details class="adjust" '+(['cards','draw','blind','stop'].includes(id)?'open':'')+'><summary>Ajustes da partida</summary><div class="setup">'+opts+'</div></details>':'')+'<div class="turn"><span><i class="glyph users"></i> '+group.length+' no grupo</span><span>'+esc(g.players)+'</span></div>'+(g.kind==='party'?'<div class="hint">Penalidades são simbólicas: pontos, ou uma brincadeira voluntária. Bebidas nunca são obrigatórias.</div>':'')+controls(btn('editGroup','Editar grupo','ghost'),btn('startGame','COMEÇAR')));
 if(localOptions[id]){
  const el=$('#'+localOptions[id][0]),v=load('jt-prefs',{})[id];
  if(el&&Array.from(el.options).some(o=>o.value===String(v)))el.value=v
 }
-on('editGroup',()=>{showModal('Seu grupo','👥','<div id="groupSetup"></div>');playerManager('groupSetup',()=>setupGame(id))});on('startGame',()=>{const settings=id==='draw'?prefs37():{level:val('level'),category:val('category'),duration:Number(val('duration')),target:readGoal38(),deckSize:Number(val('deckSize'))};gameState={admin:group.find(p=>p.id===val('fixedAdmin')),players:[...group],i:0,settings,used:[]};runGame(id)})}
+on('editGroup',()=>{showModal('Seu grupo','👥','<div id="groupSetup"></div>');playerManager('groupSetup',()=>setupGame(id))});on('startGame',()=>{const settings=id==='draw'?prefs37():{topics41:id==='stop'?readStop41():[],level:val('level'),category:val('category'),duration:Number(val('duration')),target:readGoal38(),deckSize:Number(val('deckSize'))};gameState={admin:group.find(p=>p.id===val('fixedAdmin')),players:[...group],i:0,settings,used:[]};runGame(id)})}
 function word(){const c=gameState.settings.category;return chooseUnique(c==='Todas'||!c?Object.values(D.words).flat():D.words[c])}
 function current(){return gameState.players[gameState.i%gameState.players.length]}
 function nextPlayer(){gameState.i=(gameState.i+1)%gameState.players.length}
@@ -104,7 +138,7 @@ function impostorGame(){const s=gameState;s.secret=chooseUnique(D.secret);s.impo
 function mimeGame(){checkpoint();const s=gameState;if(!s.teamScores)s.teamScores=[0,0];const team=s.i%2,participants=s.players.filter((_,i)=>i%2===team);let p=participants[Math.floor(s.i/2)%participants.length],n=0;
 const scoreboardHTML=()=>'<div class="teams"><div class="team">Equipe A<b>'+s.teamScores[0]+'</b></div><div class="team">Equipe B<b>'+s.teamScores[1]+'</b></div></div>';
 setBody(scoreboardHTML()+turn(p,'Equipe '+(team?'B':'A'))+round('PREPARE-SE','Hora da mímica!', '<p>O jogador da vez deve olhar a palavra em segredo.</p>',true)+controls(btn('startMime','Iniciar rodada')));on('startMime',()=>{cleanTimers();let end=performance.now()+s.settings.duration*1000,g=generation;function show(){setBody(scoreboardHTML()+turn(p,'Equipe '+(team?'B':'A'))+round('SUA MÍMICA',word())+timerHTML+localJudge(p,participants)+localDecision('skipMime','correctMime','Pular','Acertou'));on('skipMime',show);on('correctMime',()=>{n++;s.teamScores[team]++;participants.forEach(x=>points(x,1));show()});tick()}function done(){cleanTimers();recordRound();setBody(scoreboardHTML()+round('RESULTADO',n+' acerto(s)','<p>Equipe '+(team?'B':'A')+' ganhou '+n+' ponto(s).</p>')+controls(btn('endMime','Encerrar','ghost'),btn('nextMime','Próxima equipe')));on('endMime',()=>finish('Fim da mímica','Equipe A: '+s.teamScores[0]+' · Equipe B: '+s.teamScores[1]));on('nextMime',()=>{s.i++;mimeGame()})}function tick(){if(g!==generation)return;let rem=Math.max(0,end-performance.now());if($('#time'))$('#time').textContent=Math.ceil(rem/1000);if($('#progress'))$('#progress').style.width=(rem/(s.settings.duration*1000)*100)+'%';if(rem<=0)done()}show();clockJobs.push(setInterval(tick,100))})}
-function stopGame(){checkpoint();const s=gameState,letter=chooseUnique('ABCDEFGHIJKLMNOPRSTUV'.split('')),cats=shuffle(D.stop).slice(0,5);setBody(round('LETRA SORTEADA',letter,'<p>Categorias: '+esc(cats.join(' · '))+'</p>')+controls(btn('startStop','Começar cronômetro')));on('startStop',()=>{setBody(round('ESCREVAM COM A LETRA',letter,'<p>'+esc(cats.join(' · '))+'</p>')+timerHTML+'<p>Todos anotam suas respostas em papel ou outro aparelho.</p>'+controls(btn('stopNow','STOP!','danger')));let ended=false;const tally=()=>{if(ended)return;ended=true;cleanTimers();let idx=0,results=[];function form(){const p=s.players[idx];setBody(turn(p,'Pontuação '+(idx+1)+' / '+s.players.length)+localJudge(p) +'<p>Digite as respostas válidas. Deixe as demais em branco.</p><form id="stopForm">'+cats.map((cat,i)=>'<label class="field">'+esc(cat)+'<input id="ans'+i+'" placeholder="'+letter+'…" maxlength="60"></label>').join('')+controls('<button class="primary">Confirmar</button>')+'</form>');
+function stopGame(){checkpoint();const s=gameState,letter=chooseUnique('ABCDEFGHIJKLMNOPRSTUV'.split('')),cats=chooseStop41(s.settings.topics41);setBody(round('LETRA SORTEADA',letter,'<p>Categorias: '+esc(cats.join(' · '))+'</p>')+controls(btn('startStop','Começar cronômetro')));on('startStop',()=>{setBody(round('ESCREVAM COM A LETRA',letter,'<p>'+esc(cats.join(' · '))+'</p>')+timerHTML+'<p>Todos anotam suas respostas em papel ou outro aparelho.</p>'+controls(btn('stopNow','STOP!','danger')));let ended=false;const tally=()=>{if(ended)return;ended=true;cleanTimers();let idx=0,results=[];function form(){const p=s.players[idx];setBody(turn(p,'Pontuação '+(idx+1)+' / '+s.players.length)+localJudge(p) +'<p>Digite as respostas válidas. Deixe as demais em branco.</p><form id="stopForm">'+cats.map((cat,i)=>'<label class="field">'+esc(cat)+'<input id="ans'+i+'" placeholder="'+letter+'…" maxlength="60"></label>').join('')+controls('<button class="primary">Confirmar</button>')+'</form>');
 $('#stopForm').onsubmit=e=>{e.preventDefault();results.push({player:p,name:p.name,answers:cats.map((_,i)=>val('ans'+i).trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' '))});idx++;if(idx<s.players.length)form();else{for(const r of results)r.total=r.answers.reduce((n,v,i)=>n+(!v.startsWith(letter)?0:results.some(o=>o!==r&&o.answers[i]===v)?5:10),0);if(results[0]?.player)results.forEach(x=>points(x.player,x.total));recordRound();results.sort((a,b)=>b.total-a.total);setBody(round('RESULTADO',results[0].total+' pts','<p>Maior pontuação: '+esc(results.filter(x=>x.total===results[0].total).map(x=>x.name).join(', '))+'</p>')+'<div class="score-list">'+results.map(x=>'<div class="score-row"><b>'+esc(x.name)+'</b><span class="score-value">'+x.total+'</span></div>').join('')+'</div>'+controls(btn('againStop','Nova letra')));on('againStop',stopGame)}}}form()};countdown(s.settings.duration,tally);on('stopNow',tally)})}
 function bombGame(){checkpoint();const s=gameState;s.i=0;setBody(turn(current(),'Preparem-se')+'<div class="round-card bomb-stage"><div class="bomb-idle">💣</div><div class="prompt">A bomba está armada!</div><p>Responda e passe para a próxima pessoa.</p></div>'+controls(btn('armBomb','ARMAR BOMBA','danger')));on('armBomb',()=>{cleanTimers();const max=s.settings.duration,min=Math.floor(max*.4),time=min+Math.random()*(max-min),fuse={ms:time*1000,end:performance.now()+time*1000};let ended=false;function render(){setBody(turn(current(),'Passe rápido!')+'<div class="round-card bomb-stage">'+fire34()+'<div class="prompt smallPrompt">'+esc(chooseUnique(D.bomb))+'</div>'+fuse40()+'</div>'+localJudge(current())+(s.admin?localDecision('retryBomb','passBomb'):controls(btn('passBomb','RESPONDI! PASSAR','danger'))));burn40(fuse,()=>performance.now());on('retryBomb',()=>toast('Resposta recusada. Tente de novo!'));on('passBomb',()=>{if(ended||performance.now()>=fuse.end)return;nextPlayer();render()})}render();later(()=>{ended=true;playCue('boom');const loser=current();s.players.filter(p=>p.id!==loser.id).forEach(p=>points(p,1));recordRound();finish('💥 BOOM!',loser.name+' ficou com a bomba!',bombGame)},Math.max(0,fuse.end-performance.now()))})}
 function cardsGame(){playCue('shuffle');
