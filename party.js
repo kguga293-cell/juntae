@@ -50,7 +50,7 @@ function bindDeck(online, choose) {
     if(!b.disabled)choose(Number(b.dataset[online?'onlineCard':'card']));
   });
 }
-const judgedGames=['truth','who','five','mime','stop','bomb','lightning'];
+const judgedGames=['five','mime','stop','lightning'];
 function adminPicker(game,players,selected=''){
   if(!judgedGames.includes(game.id))return '';
   return '<div class="admin-picker">'+select('fixedAdmin','ADM fixo',[['','Sem ADM'],...players.map(p=>[p.id,p.name])],selected)+'<small>O ADM confere as respostas no fim da rodada. Ele também joga e outra pessoa valida as respostas dele.</small></div>';
