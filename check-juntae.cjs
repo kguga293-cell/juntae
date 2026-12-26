@@ -244,6 +244,32 @@ for(const mode of ['near','remote'])for(const n of [2,3,4])for(const finish of [
 }
 snapshot.members=seats;
 console.log('18 conferências coletivas OK');
+for(const mode of ['near','remote'])for(const scenario of ['none','partial','tie','self','late','resume','all']){
+ snapshot.state={phase:'lobby',scores:{}};snapshot.members=seats;
+ const {s,secs}=buildRound(D.games.find(g=>g.id==='stop'),{mode,duration:60,topics41:['Cidade','Animal','Nome']});
+ snapshot.state=s;s.letter='M';
+ const act=(user_id,type,data={},at=now())=>process(s,secs,{user_id,created_at:new Date(at).toISOString(),payload:{type,round:s.round,...data}});
+ act('you','stop',{answers:['Manaus']});
+ if(scenario==='self')act('lu','stop',{answers:['Maceió']});
+ act('you','stopEnd');
+ if(scenario==='resume'){delete s.deadline;delete s.duration;assert(timeouts(s,secs))}
+ assert.equal(s.duration,30);assert(Math.abs(s.deadline-now()-30000)<1000);
+ const end=s.deadline;
+ const vote=(id,yes,at=end-1)=>act(id,'judge',{number:1,marks:[yes]},at);
+ if(scenario==='self')vote('you',true);
+ if(scenario==='late'){vote('lu',true,end);vote('ma',true,end+1);assert.equal(s.review.done.length,0)}
+ if(['partial','tie','all'].includes(scenario)){vote('lu',true);vote('lu',false);vote('ma',scenario!=='tie')}
+ if(scenario==='all')vote('pe',false);
+ else{
+  assert.equal(s.phase,'play');assert(!timeouts(s,secs));
+  offset=end-Date.now()+2;assert(timeouts(s,secs));offset=0;
+  vote('pe',true)
+ }
+ assert.equal(s.phase,'result');assert(!s.review&&!s.deadline&&!s.duration);
+ assert.equal(s.scores.you||0,['partial','all'].includes(scenario)?10:0);
+ assert.equal(s.scores.lu||0,scenario==='self'?10:0);assert(!timeouts(s,secs))
+}
+console.log('14 cenários de prazo da votação do Stop OK');
 for(const g of D.games)for(const mode of ['near','remote'])for(const admin of ['','lu']){
  snapshot.state={phase:'lobby',scores:{}};const {s,secs}=buildRound(g,{mode,admin,duration:30,level:'leve',deckSize:32,target:15});
  snapshot.state=s;const m=meta(s,secs);
