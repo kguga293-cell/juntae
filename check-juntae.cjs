@@ -344,3 +344,51 @@ console.log('Replays OK',D.games.length)
 `].join('\n'))
 
 }
+
+{
+// Virtual clock and RPC transport, using the live drawing queue.
+const js=require('fs').readFileSync('online.js','utf8'),assert=require('node:assert/strict');
+const state={round:'A',game:'draw',phase:'play',drawStep:'paint',turn:'artist'},snapshot={state};
+let roomOpen=true,roomId='room',demo=null,pendingInk=null,uploading=false,inkTimer52=null,nextInk52=0;
+let clock=0,jobs=[],sent=[],lag=40,fail=false,signals=0;
+const performance={now:()=>clock},me=()=>'artist',host=()=>false,signalRoom43=()=>signals++;
+const packInk=lines=>JSON.stringify(lines);
+function setTimeout(fn,ms){const job={at:clock+ms,fn};jobs.push(job);return job}
+function rpc(fn,{p_payload:p}){
+ const failed=fail;
+ sent.push({at:clock,...p});
+ return new Promise((ok,no)=>setTimeout(()=>failed?no(Error('offline')):ok(),lag))
+}
+async function advance(to){
+ jobs.sort((a,b)=>a.at-b.at);
+ while(jobs.length&&jobs[0].at<=to){
+  const job=jobs.shift();clock=job.at;job.fn();await Promise.resolve();jobs.sort((a,b)=>a.at-b.at)
+ }
+ clock=to
+}
+eval(js.slice(js.indexOf('function currentInk52'),js.indexOf('let fxOnlineKey'))+`
+(async()=>{
+ for(const step of [240,20]){
+  sent=[];
+  const start=clock;
+  for(let i=step;i<20000;i+=step){await advance(start+i);queueDrawing('A',[[i]])}
+  queueDrawing('A',[[123,456]]);
+  await advance(start+21000);
+  assert.equal(sent.at(-1).data,'[[123,456]]');
+  const gaps=sent.slice(1).map((p,i)=>p.at-sent[i].at);
+  assert(Math.min(...gaps)>=400&&Math.max(...gaps)<=400);
+  const peak=Math.max(...sent.map(p=>sent.filter(x=>x.at<=p.at&&x.at>p.at-5000).length));
+  assert(peak<=13);
+  console.log('Desenho em 20 s, entrada a cada',step,'ms. Pico em 5 s:',peak,'maior intervalo:',Math.max(...gaps),'ms')
+ }
+ lag=850;queueDrawing('A',[[1]]);queueDrawing('A',[[2]]);queueDrawing('A',[[3]]);
+ await advance(clock+1800);assert.deepEqual(sent.slice(-2).map(p=>p.data),['[[1]]','[[3]]']);
+ lag=40;fail=true;queueDrawing('A',[[4]]);await advance(clock+50);
+ fail=false;queueDrawing('A',[]);await advance(clock+1500);assert.equal(sent.at(-1).data,'[]');
+ queueDrawing('A',[[5]]);state.round='B';queueDrawing('B',[[6]]);
+ await advance(clock+1000);assert.equal(sent.at(-1).round,'B');
+ queueDrawing('B',[[7]]);queueDrawing('B',[[8]]);state.drawStep='pause';
+ const count=sent.length;await advance(clock+1000);assert.equal(sent.length,count);assert(signals>0);
+ console.log('Rede lenta, falha, limpeza, troca de rodada e pausa OK')
+})()`)
+}

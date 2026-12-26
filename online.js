@@ -9,7 +9,7 @@ const host=()=>snapshot?.host===me();
 const name=id=>snapshot?.members.find(x=>x.id===id)?.name||snapshot?.state.players?.find(x=>x.id===id)?.name||'Jogador';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const norm=x=>String(x??'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
-let reconnecting=false,lastWin='',pendingInk=null,uploading=false;
+let reconnecting=false,lastWin='',pendingInk=null,uploading=false,inkTimer52=null,nextInk52=0;
 let signal43=null,queued43=false,wake43=null,locked43='',vote43='';
 function stopSync43(){
  const old=signal43;signal43=null;clearTimeout(wake43);wake43=null;queued43=false;
@@ -17,7 +17,7 @@ function stopSync43(){
 }
 function syncSoon43(){
  if(!roomOpen||demo||!roomId||wake43)return;
- wake43=setTimeout(()=>{wake43=null;if(polling)queued43=true;else poll()},35)
+ wake43=setTimeout(()=>{wake43=null;if(polling)queued43=true;else poll()},8)
 }
 function openSync43(id){
  stopSync43();if(!supa?.channel)return;
@@ -31,7 +31,7 @@ function signalRoom43(kind){
  if(!signal43||demo||!roomOpen)return;
  try{signal43.send({type:'broadcast',event:'wake',payload:{kind}}).catch(()=>{})}catch{}
 }
-function cleanup(){if(roomOpen&&!demo){clearAttempt46();resetTimed47();clearText48()}stopSync43();locked43='';vote43='';reactionRoom(null);delete body.dataset.scene;delete body.dataset.match;if(roomOpen&&!demo)sessionStorage.removeItem('jt-active');pendingInk=null;reconnecting=false;if(demo){clearTimeout(demo.job);demo=null;snapshot=null;onlineDraft={};memoryShown="";localRound=""}document.body.classList.remove("in-practice");roomOpen=false;clearInterval(interval);clearInterval(localTimer);interval=null;localTimer=null;lastRender='';blindStart=0;memoryInput=[]}
+function cleanup(){if(roomOpen&&!demo){clearAttempt46();resetTimed47();clearText48()}stopSync43();locked43='';vote43='';reactionRoom(null);delete body.dataset.scene;delete body.dataset.match;if(roomOpen&&!demo)sessionStorage.removeItem('jt-active');clearTimeout(inkTimer52);inkTimer52=null;pendingInk=null;reconnecting=false;if(demo){clearTimeout(demo.job);demo=null;snapshot=null;onlineDraft={};memoryShown="";localRound=""}document.body.classList.remove("in-practice");roomOpen=false;clearInterval(interval);clearInterval(localTimer);interval=null;localTimer=null;lastRender='';blindStart=0;memoryInput=[]}
 modal.addEventListener('close',()=>{if(demo&&location.hash.startsWith('#treino'))history.replaceState(null,'',location.pathname+location.search);cleanup()});
 function rpc(fn,args={}){if(demo)throw Error('Sala de treino sem conexão externa.');const call=supa.rpc(fn,args);
  if(fn==='junta_sync'&&typeof AbortSignal.timeout==='function')call.abortSignal(AbortSignal.timeout(9500));
@@ -660,17 +660,40 @@ case'lightning':h+='<div class="hint">Palavras usadas: '+esc([...s.words,...(s.l
 }
 h+=buttonActions(acts.filter(a=>a[0]!=='voidOnline'));if(acts.some(a=>a[0]==='voidOnline'))h+='<details class="matchMore"><summary>Ações do ADM</summary>'+buttonActions(acts.filter(a=>a[0]==='voidOnline'))+'</details>';if(host()&&!demo)h+='<details class="matchMore"><summary>Opções da sala</summary>'+controls(btn('abortRound','Voltar ao lobby','ghost'))+'</details>';setBody(h);if(s.game==='bomb'&&!s.review)burn40(s.fuse40,now);bindLeave();binds.forEach(f=>f());bindActions(acts);on('abortRound',lobby);startClock(s)}
 function guessFeed(s){return s.chat.slice(-4).map(x=>esc(name(x.user))+' · '+esc(x.text)).join('<br>')||'Aguardando palpites…'}
-async function queueDrawing(round,lines){
- const data=packInk(lines);
- if(demo){process(snapshot.state,snapshot.hostSecrets,{user_id:me(),payload:{type:'ink',data,round},created_at:new Date().toISOString()});return}
- pendingInk={round,type:'ink',data};
- if(uploading)return;
- uploading=true;
- try{while(pendingInk&&roomOpen&&!demo&&snapshot?.state.round===round){
- const packet=pendingInk;pendingInk=null;
- try{await rpc('festa_room_action',{p_room:roomId,p_payload:packet});if(host())syncSoon43();else signalRoom43('action')}
- catch{if(roomOpen&&!demo&&snapshot?.state.round===round){pendingInk??=packet;await new Promise(r=>setTimeout(r,1200))}}
- }}finally{uploading=false}
+// The room accepts 15 actions per five seconds. Keep only the latest full
+// canvas and leave room for the topic choice and network jitter.
+function currentInk52(packet){
+ const s=snapshot?.state;
+ return roomOpen&&!demo&&!snapshot?.closed&&roomId===packet.room&&s?.round===packet.round&&
+  s.game==='draw'&&s.phase==='play'&&s.drawStep==='paint'&&!s.picking&&s.turn===me()
+}
+function queueDrawing(round,lines){
+ if(demo){process(snapshot.state,snapshot.hostSecrets,{user_id:me(),payload:{type:'ink',data:packInk(lines),round},created_at:new Date().toISOString()});return}
+ const packet={room:roomId,round,lines};
+ if(!currentInk52(packet))return;
+ pendingInk=packet;
+ flushInk52()
+}
+async function flushInk52(){
+ if(uploading||inkTimer52!==null||!pendingInk)return;
+ const packet=pendingInk;
+ if(!currentInk52(packet)){pendingInk=null;return}
+ const wait=nextInk52-performance.now();
+ if(wait>0){
+  inkTimer52=setTimeout(()=>{inkTimer52=null;flushInk52()},Math.ceil(wait));
+  return
+ }
+ pendingInk=null;uploading=true;nextInk52=performance.now()+400;
+ try{
+  const payload={type:'ink',round:packet.round,data:packInk(packet.lines)};
+  await rpc('festa_room_action',{p_room:packet.room,p_payload:payload});
+  if(currentInk52(packet)){if(host())syncSoon43();else signalRoom43('action')}
+ }catch{
+  if(currentInk52(packet)){
+   pendingInk??=packet;
+   nextInk52=performance.now()+1200
+  }
+ }finally{uploading=false;flushInk52()}
 }
 let fxOnlineKey='';
 function roomSound(s){
