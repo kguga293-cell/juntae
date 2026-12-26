@@ -123,7 +123,7 @@ function watch24(target,t=null){
 }
 function watchResults24(times,target,first){
  if(!times.length)return '';
- return '<section class="end24">'+watch24(target,times[first].t)+'<p>Alvo de '+goalLabel38(target)+' · toque para rever</p>'+times.map(({p,t},i)=>'<button data-replay="'+t+'" aria-pressed="'+(i===first)+'"><b>'+esc(p.name)+'</b><strong>'+time38(t)+'</strong><small>± '+Math.abs(t-target).toFixed(2).replace('.',',')+' s</small></button>').join('')+'</section>'
+ return '<section class="end24">'+watch24(target,times[first].t)+'<p>Alvo de '+goalLabel38(target)+' · toque para rever</p>'+times.map(({p,t},i)=>'<button data-replay="'+t+'" aria-pressed="'+(i===first)+'"><b>'+esc(p.name)+'</b><strong>'+time38(t)+'</strong><small>± '+(distance45(t,target)/100).toFixed(2).replace('.',',')+' s</small></button>').join('')+'</section>'
 }
 function wind24(el,t){
  if(!el)return;
