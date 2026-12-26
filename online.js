@@ -32,7 +32,7 @@ function signalRoom43(kind){
  try{signal43.send({type:'broadcast',event:'wake',payload:{kind}}).catch(()=>{})}catch{}
 }
 function cleanup(){if(roomOpen&&!demo){clearAttempt46();resetTimed47();clearText48()}stopSync43();locked43='';vote43='';reactionRoom(null);delete body.dataset.scene;delete body.dataset.match;if(roomOpen&&!demo)sessionStorage.removeItem('jt-active');clearTimeout(inkTimer52);inkTimer52=null;pendingInk=null;reconnecting=false;if(demo){clearTimeout(demo.job);demo=null;snapshot=null;onlineDraft={};memoryShown="";localRound=""}document.body.classList.remove("in-practice");roomOpen=false;clearInterval(interval);clearInterval(localTimer);interval=null;localTimer=null;lastRender='';blindStart=0;memoryInput=[]}
-modal.addEventListener('close',()=>{if(demo&&location.hash.startsWith('#treino'))history.replaceState(null,'',location.pathname+location.search);cleanup()});
+modal.addEventListener('close',cleanup);
 function rpc(fn,args={}){if(demo)throw Error('Sala de treino sem conexão externa.');const call=supa.rpc(fn,args);
  if(fn==='junta_sync'&&typeof AbortSignal.timeout==='function')call.abortSignal(AbortSignal.timeout(9500));
  return call.then(({data,error})=>{if(error)throw Error(error.message);return data})}
@@ -43,7 +43,7 @@ const inPerson53=new Set(['mime','bomb','five','who']);
 function available53(mode,id){return mode==='near'||!inPerson53.has(id)}
 function catalog53(mode){return D.games.filter(g=>available53(mode,g.id)).map(g=>[g.id,g.name])}
 function modeInfo(mode){return mode==='near'?'14 jogos para quem está no mesmo lugar. Cada um entra com o código no próprio celular.':'10 jogos para jogar de onde estiver. Usem o chat quando disponível ou combinem uma chamada.'}
-function chooseOnline(mode){preferredMode=mode;return onlineWithDemo()}
+function chooseOnline(mode){preferredMode=mode;return openOnline()}
 function chooseRoomType(){
  showModal('Como vão jogar?','🌐','<div class="round-card">'+btn('nearRoom','Juntos')+'<p>'+modeInfo('near')+'</p></div><div class="round-card">'+btn('farRoom','À distância','secondary')+'<p>'+modeInfo('remote')+'</p></div>');
  on('nearRoom',()=>chooseOnline('near'));on('farRoom',()=>chooseOnline('remote'));
@@ -921,18 +921,6 @@ const seats=[{id:'you',name:'Você',icon:'person'},{id:'lu',name:'Lucas',icon:'w
 function seatBar(){
  return '<div class="seat-bar">'+seats.map(p=>'<button class="seat" data-seat="'+p.id+'" aria-pressed="'+(me()===p.id)+'">'+portrait(p.avatar)+''+p.name+'</button>').join('')+'</div>';
 }
-function practiceOpen(){
- seats.forEach((p,i)=>p.avatar=i?[0,5,7,12][i]:myIcon());
- cleanup();document.body.classList.add("in-practice");roomId=null;offset=0;roomOpen=true;gameState=null;activeGame=null;
- demo={mode:preferredMode,seat:'you',game:'five',admin:'you',drafts:{},times:{},message:'',first:true};
- snapshot={host:'you',members:clone(seats),state:{phase:'lobby',scores:{}},revision:0,hostSecrets:{}};
- showModal('Sala de treino','🌐','');
- practiceLobby();
- interval=setInterval(()=>{
-   if(!demo||!modal.open||snapshot.state.phase!=='play')return;
-   if(timeouts(snapshot.state,snapshot.hostSecrets))practiceRefresh();
- },150);
-}
 function practiceLobby(){
  clearInterval(localTimer);clearTimeout(demo.job);demo.busy=false;
  const prior=snapshot.state;
@@ -1089,26 +1077,17 @@ function practiceBot(){
  }
 }
 
-on('demoEntry',practiceOpen);
+
 window.addEventListener('online',poll);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
-function invitation(){if(/^#sala=[a-z0-9]{6}$/i.test(location.hash)&&!roomOpen)onlineWithDemo();else if(location.hash==='#tv'&&!modal.open)tvPair()}
+function invitation(){if(/^#sala=[a-z0-9]{6}$/i.test(location.hash)&&!roomOpen)openOnline();else if(location.hash==='#tv'&&!modal.open)tvPair()}
 window.addEventListener('hashchange',invitation);
 window.authStart.then(()=>{
  if(location.hash)return invitation();
  let active;try{active=JSON.parse(sessionStorage.getItem('jt-active'))}catch{}
  if(user&&active?.uid===me()&&!modal.open&&!roomOpen)enterRoom(active.id)
 });
-function demoRoute(){if(['#treino','#treino-juntos'].includes(location.hash)&&!modal.open){preferredMode=location.hash==='#treino-juntos'?'near':'remote';practiceOpen()}}
-window.addEventListener('hashchange',demoRoute);
-demoRoute();
-async function onlineWithDemo(){
- await openOnline();
- if(!modal.open||roomOpen||demo||location.hash.startsWith('#sala='))return;
- body.insertAdjacentHTML('afterbegin','<button id="practiceInvite" class="demo-entry"><i class="glyph pad"></i>Treinar sozinho <span>SEM LOGIN</span></button>');
- on('practiceInvite',practiceOpen);
-}
-window.openOnline=onlineWithDemo;
+window.openOnline=openOnline;
 on('onlineBtn',()=>chooseOnline('remote'));
 on('togetherBtn',()=>chooseOnline('near'));
 ['onlineNav','mobileOnline'].forEach(id=>on(id,chooseRoomType));
