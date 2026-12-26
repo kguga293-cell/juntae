@@ -340,13 +340,18 @@ for(const g of D.games){
  assert.equal(calls,1);assert.equal(next.game,g.id);assert.equal(next.phase,'play');assert.notEqual(next.round,old.round);assert.equal(next.scores.you,7);assert.equal(next.options.duration,30);assert.equal(next.roundNumber,old.roundNumber+1)
 }
 console.log('Replays OK',D.games.length)
-const expected53=['truth','impostor','stop','cards','memory','blind','lightning','draw','emoji','friends'].sort();
+const expected53=['impostor','stop','cards','memory','blind','lightning','draw','emoji','friends'].sort();
 for(const mode of ['remote','near',undefined,'remote','near']){
  const ids=catalog53(mode).map(([id])=>id);
  assert.deepEqual(ids.sort(),mode==='near'?D.games.map(g=>g.id).sort():expected53);
  assert.equal(D.games.length,14)
 }
-console.log('Catálogos local, juntos e à distância OK')
+assert.equal(roomChoice57('near','truth'),'truth');
+assert.equal(roomChoice57('remote','truth','stop'),'stop');
+assert.equal(roomChoice57('remote','truth'),'emoji');
+assert.equal(available53('remote','truth'),false);
+assert.equal(available53('near','truth'),true);
+console.log('Catálogos 14/14/9, retorno à sala e restrição de revanche OK')
 })();
 `].join('\n'))
 
