@@ -33,7 +33,7 @@ function pickIcon(selected,done){
  document.body.append(dlg);dlg.showModal();
 }
 let audioCtx,bank={},soundOn=localStorage.getItem('jt-sound')!=='off';
-function joinURL(code){return location.origin+location.pathname+'?v=37#sala='+encodeURIComponent(code)}
+function joinURL(code){return location.origin+location.pathname+'?v=43#sala='+encodeURIComponent(code)}
 function qr(code){
  const q=new QRCode(-1,0);q.addData(joinURL(code));q.make();let n=q.getModuleCount(),path='';
  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))path+='M'+x+' '+y+'h1v1h-1z';
@@ -54,15 +54,25 @@ const guessKey=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLo
 const correct=(word,x)=>word.split('|').some(w=>guessKey(w)===guessKey(x));
 function couchGame(){
  const s=gameState,item=chooseUnique(riddles),choices=emojiChoices(item);
- function reveal(){
-  cleanTimers();
-  setBody(round('RESPOSTA',item[2].split('|')[0])+'<p>Quem acertou primeiro?</p>'+controls(...s.players.map((x,i)=>btn('correct'+i,esc(x.name),'secondary')),btn('nobody','Ninguém','ghost')));
-  function end(w){if(w)points(w,2);recordRound();nextPlayer();finish(w?'Acertou!':'Fim da vez',w?w.name+' ganhou 2 pontos.':'Ninguém pontuou.',couchGame)}
-  s.players.forEach((w,i)=>on('correct'+i,()=>end(w)));on('nobody',()=>end(null))
+ let closed=false,scored=false;
+ function finishOnce(w){
+  if(scored)return;scored=true;
+  if(w)points(w,2);
+  recordRound();nextPlayer();
+  finish(w?'Acertou!':'Fim da vez',(w?w.name+' ganhou 2 pontos.':'Ninguém pontuou.')+' Resposta: '+item[2].split('|')[0],couchGame)
  }
-   setBody(round(item[0],item[1],'<p>Digam a resposta em voz alta!</p>')+timerHTML+'<div class="picks">'+choices.map((x,i)=>btn('pick'+i,esc(x),'secondary')).join('')+'</div>'+controls(btn('answerKey','Conferir resposta','ghost')));
-   choices.forEach((x,i)=>on('pick'+i,()=>{if(correct(item[2],x))reveal();else{$('#pick'+i).disabled=true;playCue('miss')}}));
-   on('answerKey',reveal);countdown(s.settings.duration,reveal)
+ function reveal(){
+  if(closed)return;closed=true;cleanTimers();
+  setBody(round('RESPOSTA',item[2].split('|')[0])+'<p>Quem acertou primeiro?</p>'+controls(...s.players.map((x,i)=>btn('correct'+i,esc(x.name),'secondary')),btn('nobody','Ninguém','ghost')));
+  s.players.forEach((w,i)=>on('correct'+i,()=>finishOnce(w)));on('nobody',()=>finishOnce(null))
+ }
+ setBody(round(item[0],item[1],'<p>Uma tentativa na tela. Se jogarem em voz alta, usem “Conferir resposta”.</p>')+timerHTML+'<div class="picks">'+choices.map((x,i)=>btn('pick'+i,esc(x),'secondary')).join('')+'</div>'+controls(btn('answerKey','Conferir resposta','ghost')));
+ choices.forEach((x,i)=>on('pick'+i,()=>{
+  if(closed)return;
+  if(correct(item[2],x))return reveal();
+  closed=true;cleanTimers();finishOnce(null)
+ }));
+ on('answerKey',reveal);countdown(s.settings.duration,reveal)
 }
 function tvPair(){
  showModal('Modo TV','🌐','<div class="round-card"><span class="overline">TELA COMPARTILHADA</span><div class="prompt smallPrompt">Conecte sua sala</div><p>Crie a sala no celular. Em “Conectar uma TV”, veja o código de 12 caracteres e digite aqui.</p></div><form id="tvPair"><input class="textinput" id="tvPin" autocomplete="off" required maxlength="12" pattern="[A-Fa-f0-9]{12}" placeholder="Código de tela" aria-label="Código de tela"><p id="tvError" role="status"></p>'+controls(btn('tvConnect','Conectar TV'))+'</form>'+controls(btn('tvSim','Ver demonstração','secondary')));
@@ -89,7 +99,7 @@ function tvWatch(key,data){
  $('#tvList').innerHTML=[...(d.players||[])].sort((a,b)=>b.points-a.points).map((p,i)=>'<div><b>'+(i+1)+'</b>'+portrait(p.avatar)+'<span>'+esc(p.name)+'</span><strong>'+esc(p.points)+'</strong></div>').join('');
  stage.classList.toggle('celebrate',done);
  stage.innerHTML=lobby?'<h2>Entre pelo celular</h2>'+qr(d.code)+'<h1>'+esc(d.code)+'</h1>':
- '<h2>'+esc(game?.name)+' · Rodada '+esc(d.round)+'</h2>'+(done?'<div class="trophy"><i class="glyph cup"></i></div>':'<h3>'+(d.game==='emoji'||d.game==='stop'?'Todos jogam':'Vez de '+esc(d.turn))+'</h3>')+'<h1 id="tvQuestion"></h1>'+(d.deadline?'<b id="tvTime"></b>':'')+(d.lines&&!done?board(false):'')+'<p>'+esc(d.detail||d.categories?.join(' • ')||'')+'</p>';
+ '<h2>'+esc(game?.name)+' · Rodada '+esc(d.round)+'</h2>'+(done?'<div class="trophy"><i class="glyph cup"></i></div>':'<h3>'+(['emoji','stop','impostor'].includes(d.game)?'Todos jogam':'Vez de '+esc(d.turn))+'</h3>')+'<h1 id="tvQuestion"></h1>'+(d.deadline?'<b id="tvTime"></b>':'')+(d.lines&&!done?board(false):'')+'<p>'+esc(d.detail||d.categories?.join(' • ')||'')+'</p>';
  tick();if(d.lines&&!done)paint(stage.querySelector('canvas'),d.lines);
  if(done&&seenWin!==d.round){seenWin=d.round;playCue(['bomb','cards'].includes(d.game)?'boom':'win')}
  }
