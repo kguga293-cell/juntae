@@ -31,7 +31,7 @@ function signalRoom43(kind){
  if(!signal43||demo||!roomOpen)return;
  try{signal43.send({type:'broadcast',event:'wake',payload:{kind}}).catch(()=>{})}catch{}
 }
-function cleanup(){if(roomOpen&&!demo)clearAttempt46();stopSync43();locked43='';vote43='';reactionRoom(null);delete body.dataset.scene;delete body.dataset.match;if(roomOpen&&!demo)sessionStorage.removeItem('jt-active');pendingInk=null;reconnecting=false;if(demo){clearTimeout(demo.job);demo=null;snapshot=null;onlineDraft={};memoryShown="";localRound=""}document.body.classList.remove("in-practice");roomOpen=false;clearInterval(interval);clearInterval(localTimer);interval=null;localTimer=null;lastRender='';blindStart=0;memoryInput=[]}
+function cleanup(){if(roomOpen&&!demo){clearAttempt46();resetTimed47()}stopSync43();locked43='';vote43='';reactionRoom(null);delete body.dataset.scene;delete body.dataset.match;if(roomOpen&&!demo)sessionStorage.removeItem('jt-active');pendingInk=null;reconnecting=false;if(demo){clearTimeout(demo.job);demo=null;snapshot=null;onlineDraft={};memoryShown="";localRound=""}document.body.classList.remove("in-practice");roomOpen=false;clearInterval(interval);clearInterval(localTimer);interval=null;localTimer=null;lastRender='';blindStart=0;memoryInput=[]}
 modal.addEventListener('close',()=>{if(demo&&location.hash.startsWith('#treino'))history.replaceState(null,'',location.pathname+location.search);cleanup()});
 function rpc(fn,args={}){if(demo)throw Error('Sala de treino sem conexão externa.');const call=supa.rpc(fn,args);
  if(fn==='junta_sync'&&typeof AbortSignal.timeout==='function')call.abortSignal(AbortSignal.timeout(9500));
@@ -406,6 +406,54 @@ function formText(id,placeholder,button='Enviar',max=60){return '<form id="'+id+
 function bindForm(id,type,field='text'){const f=$('#'+id);if(f){const el=$('#'+id+'Input');el.value=onlineDraft[id]||'';el.oninput=()=>onlineDraft[id]=el.value;f.onsubmit=e=>{e.preventDefault();const valx=el.value.trim();if(valx){onlineDraft[id]='';el.value='';send(type,{[field]:valx})}}}}
 function chatUI(s){return '<div class="online-chat">'+(s.chat||[]).slice(-12).map(x=>'<p><b>'+esc(name(x.user))+':</b> '+esc(x.text)+'</p>').join('')+'</div>'+formText('clueForm','Escrever dica ou comentário','Enviar mensagem',100)}
 function waitText(s){return '<div class="room-wait">Vez de <b>'+esc(name(s.turn))+'</b> · Aguarde sua vez.</div>'}
+// Retain a timed answer through redraws and failed requests, within this turn.
+const timedKey47='jt-timed-draft-47';
+function resetTimed47(){
+ try{sessionStorage.removeItem(timedKey47)}catch{}
+}
+function timedId47(s){
+ return JSON.stringify([roomId,me(),s.round,s.game,s.game==='five'?s.startsAt:null])
+}
+function bindTimed47(s){
+ const five=s.game==='five',id=five?'fiveForm':'onlineStop',form=$('#'+id);
+ if(!form)return;
+ const fields=[...form.querySelectorAll('input')],button=form.querySelector('button');
+ const key=timedId47(s),draft=onlineDraft;
+ if(draft.timed47?.key!==key){
+   const a=draft.timed47={key,values:[],status:''};
+   if(!demo)try{
+     const old=JSON.parse(sessionStorage.getItem(timedKey47));
+     if(old?.key===key&&Array.isArray(old.values)&&old.values.length===fields.length&&old.values.every(v=>typeof v==='string'))a.values=old.values;
+   }catch{}
+ }
+ const a=draft.timed47;
+ function save(){
+   a.values=fields.map(el=>el.value);
+   if(!demo)try{sessionStorage.setItem(timedKey47,JSON.stringify({key,values:a.values}))}catch{}
+ }
+ a.paint=()=>{
+   const busy=a.status==='sending'||a.status==='sent';
+   fields.forEach(el=>el.readOnly=busy);
+   button.disabled=busy;
+   button.textContent=a.status==='sending'?'Enviando…':a.status==='sent'?'Enviado':a.status==='failed'?'Reenviar':five?'Enviar':'Enviar respostas';
+ };
+ fields.forEach((el,i)=>{el.value=a.values[i]||'';el.oninput=save});
+ a.paint();
+ form.onsubmit=async e=>{
+   e.preventDefault();
+   const current=snapshot?.state,t=now();
+   if(!roomOpen||!current||current.phase!=='play'||current.review||timedId47(current)!==key||a.status==='sending'||a.status==='sent'||t>=current.deadline)return;
+   if(five&&(me()!==current.turn||current.step!=='answer'||t<current.startsAt||!fields[0].value.trim()))return;
+   if(!five&&current.submitted.includes(me()))return;
+   save();a.status='sending';a.paint();
+   const answers=a.values.map(x=>x.trim());
+   const ok=await (five?send('answer',{text:answers[0]}):send('stop',{answers}));
+   a.status=ok?'sent':'failed';
+   if(draft!==onlineDraft||draft.timed47!==a||!snapshot||timedId47(snapshot.state)!==key)return;
+   if(ok&&!demo)resetTimed47();
+   a.paint();
+ }
+}
 function fiveStage(s){
  const field=s.mode==='remote'&&s.turn===me()&&!demo?formText('fiveForm','Resposta opcional por texto','Enviar',150):'';
  return '<div id="fivePrep">'+round('PREPARE-SE','2')+'</div><div id="fiveLive" hidden>'+promptHTML(s)+onlineTimer(s)+'<div class="hint" id="fiveTip"></div>'+field+'</div>';
@@ -416,7 +464,7 @@ function tickFive(s){
  prep.hidden=delta>=0;live.hidden=delta<0;
  if(delta<0){$('#fivePrep .prompt').textContent=Math.ceil(-delta/1000);return}
  const form=$('#fiveForm');if(form)form.hidden=delta>=5000;
- const example=demo&&delta>=2000?{lu:'Gato, cachorro e cavalo',ma:'Manga, maçã e uva',pe:'Futebol, vôlei e bicicleta'}[s.turn]:null;
+ const example=demo&&delta>=2000?s.example47:null;
  const tip=delta>=5000?'Tempo esgotado!':example?name(s.turn)+' diz “'+example+'”':me()===s.turn?(s.mode==='near'?'Sua vez! Fale em voz alta.':'Fale na chamada ou digite abaixo.'):'Ouça as respostas de '+name(s.turn)+'.';
  if($('#fiveTip').textContent!==tip)$('#fiveTip').textContent=tip;
 }
@@ -496,11 +544,11 @@ case'five':
    h+='<div class="hint">'+(me()===leader?'Quando todos estiverem prontos, inicie '+(own?'sua vez':'a vez de '+esc(name(s.turn)))+'.':'Aguarde o '+(s.admin?'ADM':'anfitrião')+' iniciar. Todos verão a categoria juntos.')+'</div>';
    if(me()===leader)add('fiveReady','Iniciar 5 segundos',()=>send('ready',fiveStart(s)));
  }else if(own&&s.mode==='remote'&&!demo){
-   binds.push(()=>{const f=$('#fiveForm');bindForm('fiveForm','answer');const submit=f.onsubmit;f.onsubmit=e=>{e.preventDefault();if(now()>=s.startsAt&&now()<s.deadline&&val('fiveFormInput').trim()){submit(e);f.querySelector('button').disabled=true}}});
+   binds.push(()=>bindTimed47(s));
  }
  break;
 case'mime':if(me()===s.actor)h+='<div class="hint">Faça a mímica na chamada de vídeo do grupo; não fale a palavra.</div>';else if((s.team==='A'?s.teamA:s.teamB).includes(me())){h+=formText('mimeGuess','Palpite da equipe','Enviar palpite');binds.push(()=>bindForm('mimeGuess','guess'))}else h+='<div class="room-wait">Equipe adversária jogando.</div>';h+=chatUI(s);binds.push(()=>bindForm('clueForm','chat'));if(!s.admin&&host())add('mimeCorrect','Marcar acerto',()=>send('validate',{ok:true}),'secondary');break;
-case'stop':h+='<div class="hint">Todas as respostas devem começar com '+esc(s.letter)+'.</div>';if(!s.submitted.includes(me())){h+='<form id="onlineStop">'+s.categories.map((c,i)=>'<label class="field">'+esc(c)+'<input id="os'+i+'" maxlength="60" placeholder="'+esc(s.letter)+'…"></label>').join('')+controls('<button class="primary" type="submit">Enviar respostas</button>')+'</form>';binds.push(()=>{s.categories.forEach((_,i)=>{$('#os'+i).value=onlineDraft['os'+i]||'';$('#os'+i).oninput=e=>onlineDraft['os'+i]=e.target.value});$('#onlineStop').onsubmit=e=>{e.preventDefault();const ans=s.categories.map((c,i)=>val('os'+i).trim());send('stop',{answers:ans});onlineDraft={}}})}else h+='<div class="room-wait">Respostas enviadas · '+s.submitted.length+'/'+s.players.length+'</div>';if(s.admin?me()===s.admin:host())add('finishStop','Finalizar rodada',()=>send('stopEnd'),'secondary');break;
+case'stop':h+='<div class="hint">Todas as respostas devem começar com '+esc(s.letter)+'.</div>';if(!s.submitted.includes(me())){h+='<form id="onlineStop">'+s.categories.map((c,i)=>'<label class="field">'+esc(c)+'<input id="os'+i+'" maxlength="60" placeholder="'+esc(s.letter)+'…"></label>').join('')+controls('<button class="primary" type="submit">Enviar respostas</button>')+'</form>';binds.push(()=>bindTimed47(s))}else h+='<div class="room-wait">Respostas enviadas · '+s.submitted.length+'/'+s.players.length+'</div>';if(s.admin?me()===s.admin:host())add('finishStop','Finalizar rodada',()=>send('stopEnd'),'secondary');break;
 case'bomb':if(own){h+=formText('bombAnswer','Sua resposta','Responder e passar');binds.push(()=>bindForm('bombAnswer','answer'))}else h+=waitText(s);break;
 case'cards':h+=deckView(s.deckSize,s.revealed,true,!own);binds.push(()=>bindDeck(true,index=>send('card',{index})));if(!own)h+=waitText(s);break;
 case'blind':case'memory':{
@@ -541,6 +589,7 @@ function roomSound(s){
 function render(){if(!roomOpen||!snapshot||!modal.open)return;const s=snapshot.state;const key=String(snapshot.closed)+':'+snapshot.revision+':'+snapshot.members.map(x=>[x.id,x.avatar,s.phase==='lobby'&&x.away].join('-')).join(',')+':'+snapshot.host+':'+(snapshot.screen||'')+':'+s.phase;if(key===lastRender)return;lastRender=key;
 body.dataset.scene=s.game||'';body.dataset.match=!snapshot.closed&&s.phase!=='lobby'?'yes':'no';
 reactionRoom(body.dataset.match==='yes'&&!demo?s.round:null);
+if(!demo&&(snapshot.closed||s.phase!=='play'||s.review||!['five','stop'].includes(s.game)||(s.game==='five'&&(s.step!=='answer'||s.turn!==me()))||s.submitted?.includes(me())))resetTimed47();
 attempt45(s);if(!snapshot.closed)roomSound(s);if(localRound!==s.round){locked43='';vote43='';localRound=s.round;onlineDraft={};blindStart=0;memoryInput=[];memoryShown=''}
 if(snapshot.closed){setBody(round('SALA ENCERRADA','Até a próxima!')+controls(btn('closeOnline','Voltar')));on('closeOnline',()=>{save('ff-room-'+me(),null);roomId=null;closeModal()});return}
 if(s.game==='draw'&&s.phase==='play'&&['pause','vote'].includes(s.drawStep))return display37(s);
@@ -624,6 +673,7 @@ case'impostor':if(byHost&&p.type==='voteStart'&&s.step==='clues'){s.step='vote';
 case'five':
  if(p.type==='ready'&&s.step==='ready'&&u===fiveLeader(s)&&p.turn===s.turn&&p.term===s.term){
    s.step='answer';s.label='FALE TRÊS ITENS';s.prompt=m.category;
+   if(demo)s.example47=s.turn!=='you'&&words45[m.category]?shuffle(words45[m.category].split(' ')).slice(0,3).join(', '):null;
    s.startsAt=now()+2000;s.deadline=s.startsAt+5000;s.duration=5;
  }
  break;
@@ -654,7 +704,7 @@ function timeouts(s,secrets){const m=meta(s,secrets);if(s.phase!=='play'||s.revi
 }
 if(!s.deadline||s.deadline>now())return false;
 if(s.game==='five'){
- const sample=demo&&s.turn!=='you'&&words45[m.category]?shuffle(words45[m.category].split(' ')).slice(0,3).join(', '):null;
+ const sample=demo?s.example47:null;delete s.example47;
  collect(s,m,s.turn,m.category+' · '+(m.typed||sample||'Falou três itens em 5 segundos?'));return true;
 }
 if((s.admin||s.mode==='near')&&s.game==='lightning'){collect(s,m,s.turn,'Tempo esgotado',true);return true}
