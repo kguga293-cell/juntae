@@ -147,8 +147,8 @@ function localAwards37(s){
   modal.scrollTop=0;
   const p=s.players[votes.length];
   if(!p){
-   setBody(round('PRÊMIOS','Galeria final')+album37(s.gallery,results37(votes))+controls(btn('backGame','Nova partida')));
-   bindAlbum37(s.gallery);on('backGame',()=>setupGame('draw'));return
+   setBody(round('PRÊMIOS','Galeria final')+album37(s.gallery,results37(votes))+controls(btn('againGame','Jogar novamente'))+controls(btn('backGame','Voltar','ghost')));
+   bindAlbum37(s.gallery);on('againGame',()=>{s.gallery=[];local37()});on('backGame',()=>setupGame('draw'));return
   }
   setBody(turn(p,'Votação · '+(votes.length+1)+' de '+s.players.length)+controls(btn('open37','Ver galeria e votar')));
   on('open37',()=>{setBody(album37(s.gallery,null,p.name));bindAlbum37(s.gallery,row=>{votes.push(row);pass()})})
