@@ -193,6 +193,28 @@ function nextSheet(s,m){
  askJudge(s,id,'Confira as respostas');
  s.review.answers=m.answers[id]||s.categories.map(()=> '');
 }
+function stopGroupUI(s,add,binds){
+ const r=s.review,uid=me(),left=r.voters.filter(id=>!r.done.includes(id));
+ const progress='<div class="review-progress">Letra '+esc(s.letter)+' · '+r.done.length+' de '+r.voters.length+' votos</div>';
+ if(!left.includes(uid))return progress+'<div class="room-wait">Aguardando '+esc(left.map(name).join(', '))+'</div>';
+ const rows=r.rows.filter(x=>x.id!==uid);
+ const d=onlineDraft.stopVotes??={marks:rows.map(()=>true)};
+ binds.push(()=>{
+   const boxes=$$('[data-stop-vote]');
+   boxes.forEach((el,i)=>{el.onchange=()=>d.marks[i]=el.checked});
+   const button=$('#voteStop');
+   d.paint=()=>{button.disabled=!!d.busy;boxes.forEach(x=>x.disabled=!!d.busy)};
+   d.paint()
+ });
+ add('voteStop','Confirmar votos',async()=>{
+  if(d.busy)return;
+  d.busy=true;d.paint();
+  const ok=await send('judge',{number:r.number,marks:[...d.marks]});
+  if(!ok){d.busy=false;d.paint()}
+ },'admin-yes');
+ return progress+'<div class="hint">Desmarque as respostas inválidas. Vale a maioria dos outros jogadores. Empate não pontua.</div>'+
+ rows.map((row,i)=>'<label class="admin-review"><input type="checkbox" data-round-mark data-stop-vote '+(d.marks[i]?'checked':'')+'><span style="min-width:0;overflow-wrap:anywhere"><b>'+esc(name(row.id))+' · '+esc(s.categories[row.col])+'</b><br>'+esc(row.text)+'</span></label>').join('')
+}
 function reviewUI(s,add){
  const r=s.review,j=referee(s);
  if(r.batch){
@@ -545,7 +567,7 @@ if(s.admin){
  h+=adminPanel(s);binds.push(()=>bindElection(s));
  if(s.admin===me()&&(!s.review||referee(s).id===me()))add('voidOnline','Anular rodada',()=>send('void',{term:s.term}),'admin-cancel');
 }
-if(s.review)h+=reviewUI(s,add);
+if(s.review)h+=s.review.groupStop?stopGroupUI(s,add,binds):reviewUI(s,add);
 else if(s.mode==='near'&&['who','mime','bomb','lightning'].includes(s.game)){
  if(s.game==='who'||s.game==='mime'){
    const mime=s.game==='mime',eligible=mime?!own&&(s.team==='A'?s.teamA:s.teamB).includes(me()):own;
@@ -617,7 +639,7 @@ case'five':
  }
  break;
 case'mime':if(me()===s.actor)h+='<div class="hint">Faça a mímica na chamada de vídeo do grupo; não fale a palavra.</div>';else if((s.team==='A'?s.teamA:s.teamB).includes(me())){h+=formText('mimeGuess','Palpite da equipe','Enviar palpite');binds.push(()=>bindForm('mimeGuess','guess'))}else h+='<div class="room-wait">Equipe adversária jogando.</div>';h+=chatUI(s);binds.push(()=>bindForm('clueForm','chat'));if(!s.admin&&host())add('mimeCorrect','Marcar acerto',()=>send('validate',{ok:true}),'secondary');break;
-case'stop':h+='<div class="hint">Todas as respostas devem começar com '+esc(s.letter)+'.</div>';if(!s.submitted.includes(me())){h+='<form id="onlineStop">'+s.categories.map((c,i)=>'<label class="field">'+esc(c)+'<input id="os'+i+'" maxlength="60" placeholder="'+esc(s.letter)+'…"></label>').join('')+controls('<button class="primary" type="submit">Enviar respostas</button>')+'</form>';binds.push(()=>bindTimed47(s))}else h+='<div class="room-wait">Respostas enviadas · '+s.submitted.length+'/'+s.players.length+'</div>';if(canFinishStop(s,me()))add('finishStop','Finalizar rodada',()=>send('stopEnd'),'secondary');break;
+case'stop':h+='<div class="hint">Todas as respostas devem começar com '+esc(s.letter)+'.</div>';if(!s.submitted.includes(me())){h+='<form id="onlineStop">'+s.categories.map((c,i)=>'<label class="field">'+esc(c)+'<input id="os'+i+'" maxlength="60" placeholder="'+esc(s.letter)+'…"></label>').join('')+controls('<button class="primary" type="submit">Enviar respostas</button>')+'</form>';binds.push(()=>bindTimed47(s))}else h+='<div class="room-wait">Respostas enviadas · '+s.submitted.length+'/'+s.players.length+'</div>';if(canFinishStop(s,me()))add('finishStop','Finalizar rodada',()=>finishStop50(s),'secondary');break;
 case'bomb':if(own){h+=formText('bombAnswer','Sua resposta','Responder e passar');binds.push(()=>bindForm('bombAnswer','answer'))}else h+=waitText(s);break;
 case'cards':h+=deckView(s.deckSize,s.revealed,true,!own);binds.push(()=>bindDeck(true,index=>send('card',{index})));if(!own)h+=waitText(s);break;
 case'blind':case'memory':{
@@ -679,12 +701,53 @@ if(s.phase==='lobby')lobbyUI();else if(s.phase==='play')renderPlay(s);else if(s.
  if(s.tally34)body.querySelector('.round-card').insertAdjacentHTML('afterend',reveal34(s.tally34,s.spy34))
 }}
 function finishVotes(s,m){s.tally34=tally34(s.players,Object.values(m.votes));s.spy34=m.impostor;const votes=Object.values(m.votes||{}),counts={};votes.forEach(v=>counts[v]=(counts[v]||0)+1);const max=Math.max(0,...Object.values(counts)),winners=Object.keys(counts).filter(id=>counts[id]===max),win=winners.length===1&&winners[0]===m.impostor;if(win)s.players.filter(x=>x.id!==m.impostor).forEach(x=>award(s,x.id));else award(s,m.impostor,2);result(s,win?'Impostor descoberto!':'O impostor venceu!',name(m.impostor)+' era o impostor. Palavra: '+m.word)}
+async function finishStop50(s){
+ if(sending||!canFinishStop(s,me())||snapshot.state.round!==s.round)return;
+ const answers=s.submitted.includes(me())?undefined:s.categories.map((_,i)=>val('os'+i).trim());
+ const button=$('#finishStop');
+ button.disabled=true;
+ const ok=await send('stopEnd',answers?{answers}:{});
+ if(!ok)button.disabled=false
+}
 function canFinishStop(s,id){return !s.review&&s.phase==='play'&&id===(s.admin||snapshot.host)}
+function collectStop50(s,m,u,p,at){
+ const finish=p.type==='stopEnd';
+ if(s.review||(finish?!canFinishStop(s,u):p.type!=='stop'))return;
+ if(Array.isArray(p.answers)&&!s.submitted.includes(u)&&!(at>s.deadline+500)){
+  m.answers[u]=s.categories.map((_,i)=>String(p.answers[i]||'').trim().slice(0,60));
+  s.submitted.push(u)
+ }
+ if(finish||s.submitted.length===s.players.length)stopScore(s,m)
+}
+function voteStop50(s,m,u,p){
+ const r=s.review;
+ if(p.type!=='judge'||p.number!==r.number||!r.voters.includes(u)||r.done.includes(u))return;
+ const eligible=r.rows.filter(x=>x.id!==u);
+ if(!Array.isArray(p.marks)||p.marks.length!==eligible.length||!p.marks.every(x=>typeof x==='boolean'))return;
+ eligible.forEach((x,i)=>{if(p.marks[i])m.approvals50[x.key]++});
+ r.done.push(u);
+ if(r.done.length!==r.voters.length)return;
+ for(const x of r.rows)if(m.approvals50[x.key]*2<=s.players.length-1)m.answers[x.id][x.col]='';
+ delete s.review;delete m.approvals50;
+ stopScore(s,m)
+}
 function stopScore(s,m){
+ if(!s.admin&&s.sheet===undefined){
+  s.sheet=0;delete s.deadline;delete s.duration;
+  const rows=[];
+  for(const {id} of s.players)(m.answers[id]||[]).forEach((text,col)=>{
+   if(norm(text).startsWith(norm(s.letter)))rows.push({id,col,text,key:rows.length})
+  });
+  const voters=s.players.map(x=>x.id).filter(id=>rows.some(x=>x.id!==id));
+  if(voters.length){
+   s.review={groupStop:true,number:1,rows,voters,done:[]};m.approvals50=rows.map(()=>0);
+   s.label='CONFERÊNCIA';s.prompt='Validação do grupo';return
+  }
+ }
 if(s.admin&&s.sheet===undefined){s.sheet=0;delete s.deadline;delete s.duration;nextSheet(s,m);return}
 const answers=m.answers||{},ids=s.players.map(x=>x.id),totals={};for(const id of ids){let total=0;for(let i=0;i<s.categories.length;i++){let a=norm(answers[id]?.[i]);if(!a||!a.startsWith(norm(s.letter)))continue;let dup=ids.some(other=>other!==id&&norm(answers[other]?.[i])===a);total+=dup?5:10}totals[id]=total;award(s,id,total)}const best=Math.max(...Object.values(totals)),leaders=ids.filter(id=>totals[id]===best);
 const summary=best===0?'Ninguém pontuou.':leaders.length>1?'Empate com '+best+' pontos: '+leaders.map(name).join(', ')+'.':name(leaders[0])+' fez '+best+' pontos.';
-result(s,'Stop!',summary+(s.admin?' Respostas conferidas.':' O grupo valida os significados.'))}
+result(s,'Stop!',summary+(s.admin?' Respostas conferidas.':' Conferência encerrada.'))}
 function blindScore(s,m){let arr=s.players.map(p=>({id:p.id,t:m.times?.[p.id]})).filter(x=>Number.isFinite(x.t)).sort((a,b)=>distance45(a.t,s.target)-distance45(b.t,s.target));if(!arr.length){result(s,'Sem resultados','Nenhum tempo enviado.');return}s.finalTimes=arr;const best=distance45(arr[0].t,s.target),leaders=arr.filter(x=>distance45(x.t,s.target)===best);
 leaders.forEach(x=>award(s,x.id,2));
 result(s,leaders.length>1?'Empate! '+leaders.map(x=>name(x.id)).join(' · '):name(arr[0].id)+' venceu!',arr.map(x=>name(x.id)+': '+time38(x.t)).join(' · '))}
@@ -692,6 +755,7 @@ function eliminate(s,id,why){if(s.lives&&--s.lives[id]>0){rotate(s,s.remaining);
 function process(s,secrets,a){const p=a.payload,u=a.user_id,m=meta(s,secrets),member=s.players.some(x=>x.id===u),own=u===s.turn,byHost=u===snapshot.host;if(p.round!==s.round||!member)return;
 if(s.admin&&p.type==='elect'){elect(s,p,u,secrets,m);return}
 if(s.phase!=='play')return;
+if(s.review?.groupStop){voteStop50(s,m,u,p);return}
 if(s.game==='draw'&&s.drawStep!=='paint'){act37(s,secrets,m,u,p,byHost);return}
 if(s.game==='friends'){friendshipAction(s,m,u,p,snapshot.host,x=>award(s,x.id));return}
 const text=String(p.text||'').trim().slice(0,150);
@@ -749,7 +813,7 @@ case'five':
  }
  break;
 case'mime':if((p.type==='guess'&&u!==s.actor&&(s.team==='A'?s.teamA:s.teamB).includes(u)&&norm(text)===norm(m.word))||(byHost&&p.type==='validate')){(s.team==='A'?s.teamA:s.teamB).forEach(id=>award(s,id));result(s,'Equipe '+s.team+' acertou!',m.word)}else if(p.type==='guess'&&text){s.chat.push({user:u,text:'Palpite: '+text});s.chat=s.chat.slice(-20)}break;
-case'stop':if(p.type==='stop'&&!s.submitted.includes(u)&&Array.isArray(p.answers)){m.answers[u]=s.categories.map((_,i)=>String(p.answers[i]||'').slice(0,60));s.submitted.push(u);if(s.submitted.length===s.players.length)stopScore(s,m)}else if(p.type==='stopEnd'&&canFinishStop(s,u))stopScore(s,m);break;
+case'stop':collectStop50(s,m,u,p,Date.parse(a.created_at));break;
 case'bomb':if(own&&p.type==='answer'&&text){if(new Date(a.created_at).getTime()>=m.explodeAt)return;rotate(s);s.prompt=chooseUnique(D.bomb)}break;
 case'cards':if(own&&p.type==='card'&&Number.isInteger(p.index)&&p.index>=0&&p.index<s.deckSize&&!s.revealed.includes(p.index)){s.revealed.push(p.index);if(p.index===m.bomb){s.players.filter(x=>x.id!==u).forEach(x=>award(s,x.id));result(s,'💥 Bomba encontrada!',name(u)+' virou a carta da bomba.')}else rotate(s)}break;
 case'memory':
@@ -890,6 +954,7 @@ function nextPracticePlayer(s){
  if(s.game==='draw'&&s.drawStep==='vote')return s.players.find(x=>!s.submitted.includes(x.id))?.id||'you';
  if(s.game==='draw'&&s.drawStep==='pause')return 'you';
  if(s.game==='friends')return s.turn;
+ if(s.review?.groupStop)return s.review.voters.find(x=>!s.review.done.includes(x))||'you';
  if(s.review)return referee(s).id;
  if(s.game==='five')return fiveLeader(s);if(s.picking)return s.turn;
  if(s.game==='draw'||s.game==='emoji')return s.players.find(x=>(s.game==='emoji'||x.id!==s.turn)&&x.id!=='you'&&!s.submitted.includes(x.id))?.id||'you';
@@ -945,6 +1010,7 @@ const words45={
 function practiceBot(){
  const s=snapshot.state,m=meta(s,snapshot.hostSecrets),id=nextPracticePlayer(s),n=name(id);
  const act=(type,data,msg)=>practiceAction(id,type,data,n+' '+msg);
+ if(s.review?.groupStop)return act('judge',{number:s.review.number,marks:s.review.rows.filter(x=>x.id!==id).map(x=>!/^(.)(?:\1){2,}$/i.test(x.text))},'conferiu as respostas.');
  if(s.review?.batch)return act('judge',{number:s.review.number,term:s.term,marks:s.review.batch.map(r=>r.suggested!==false&&!r.text.includes('bicicleta'))},'confirmou as respostas.');
  if(s.review)return act('judge',{number:s.review.number,term:s.term,ok:true,marks:s.categories?.map(()=>true)},'aceitou a resposta.');
  switch(s.game){
