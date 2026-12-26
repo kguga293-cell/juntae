@@ -31,7 +31,7 @@ function signalRoom43(kind){
  if(!signal43||demo||!roomOpen)return;
  try{signal43.send({type:'broadcast',event:'wake',payload:{kind}}).catch(()=>{})}catch{}
 }
-function cleanup(){if(roomOpen&&!demo){clearAttempt46();resetTimed47()}stopSync43();locked43='';vote43='';reactionRoom(null);delete body.dataset.scene;delete body.dataset.match;if(roomOpen&&!demo)sessionStorage.removeItem('jt-active');pendingInk=null;reconnecting=false;if(demo){clearTimeout(demo.job);demo=null;snapshot=null;onlineDraft={};memoryShown="";localRound=""}document.body.classList.remove("in-practice");roomOpen=false;clearInterval(interval);clearInterval(localTimer);interval=null;localTimer=null;lastRender='';blindStart=0;memoryInput=[]}
+function cleanup(){if(roomOpen&&!demo){clearAttempt46();resetTimed47();clearText48()}stopSync43();locked43='';vote43='';reactionRoom(null);delete body.dataset.scene;delete body.dataset.match;if(roomOpen&&!demo)sessionStorage.removeItem('jt-active');pendingInk=null;reconnecting=false;if(demo){clearTimeout(demo.job);demo=null;snapshot=null;onlineDraft={};memoryShown="";localRound=""}document.body.classList.remove("in-practice");roomOpen=false;clearInterval(interval);clearInterval(localTimer);interval=null;localTimer=null;lastRender='';blindStart=0;memoryInput=[]}
 modal.addEventListener('close',()=>{if(demo&&location.hash.startsWith('#treino'))history.replaceState(null,'',location.pathname+location.search);cleanup()});
 function rpc(fn,args={}){if(demo)throw Error('Sala de treino sem conexão externa.');const call=supa.rpc(fn,args);
  if(fn==='junta_sync'&&typeof AbortSignal.timeout==='function')call.abortSignal(AbortSignal.timeout(9500));
@@ -403,7 +403,76 @@ const options=replay?{...prev.options,mode:prev.mode,admin:prev.admin||''}:{topi
 async function lobby(){if(!host()||sending)return;sending=true;try{await updateState({phase:'lobby',played46:snapshot.state.played46||{},gallery:snapshot.state.gallery||[],mode:snapshot.state.mode||'remote',jokers:snapshot.state.game==='truth'?snapshot.state.jokers:[],lastAdmin:snapshot.state.admin||'',lastGame:snapshot.state.game||'truth',scores:snapshot.state.scores||{},roundNumber:snapshot.state.roundNumber||0,lastAction:snapshot.state.lastAction||0},{});}catch(e){toast(e.message)}finally{sending=false}}
 function lobbyUI(){let s=snapshot.state;const priorStop=readStop41(),priorGoal=readGoal38(),prior37=prefs37(),priorGame=val('roomGame'),priorSeconds=val('roomDuration'),priorAdmin=val('fixedAdmin');setBody(onlineHeader()+(s.handoff?'<p class="notice">Novo anfitrião. A rodada foi interrompida e o placar foi mantido.</p>':'')+'<div class="round-card"><span class="overline">CÓDIGO DA SALA</span><div class="room-code">'+esc(snapshot.code)+'</div><p>'+modeInfo(s.mode)+'</p>'+btn('copyCode','Copiar código','secondary')+invite(snapshot.code,snapshot.screen)+'</div>'+memberRows()+(host()?'<div class="setup">'+select('roomGame','Escolher jogo online',D.games.map(g=>[g.id,g.name]),priorGame||s.lastGame||'truth')+'<div id="roomOptions"></div>'+controls(btn('roomStart','INICIAR PARTIDA'))+'</div>':'<div class="room-wait">Aguardando o anfitrião escolher o jogo…</div>')+((s.scores&&Object.keys(s.scores).length)?'<h3>Placar da sala</h3>'+scoreHTML(s):'')+'<div class="hint">Mantenham a sala aberta durante a partida. O modo escolhido pelo anfitrião vale para todos.</div>');bindLeave();$$('[data-away]').forEach(b=>b.onclick=async()=>{const id=b.dataset.away;if(!await ask26('Retirar jogador?', 'Retirar','Retirar '+name(id)+' da sala?'))return;try{if(!await rpc('junta_remove_away',{p_room:roomId,p_member:id}))toast('O participante já voltou.');await poll()}catch(e){toast(e.message)}});on('copyCode',async()=>{try{await navigator.clipboard.writeText(snapshot.code);toast('Código copiado!')}catch{toast('Código: '+snapshot.code)}});if(host()){function opts(){const id=val('roomGame');let h='';if(id==='draw')h=setup37(prior37);else if(id==='truth')h=select('roomLevel','Nível',[['leve','Leve'],['medio','Médio'],['intenso','Intenso']],'leve');else if(id==='who'||id==='mime')h=select('roomDuration','Tempo',[30,60,90].map(x=>[x,x+' segundos']),60);else if(id==='stop')h=select('roomDuration','Tempo',[[60,'1 minuto'],[90,'1m30s'],[120,'2 minutos']],priorGame===id?priorSeconds:90)+picker41(priorStop);else if(id==='bomb')h=select('roomDuration','Tempo máximo',[[20,'Curto'],[40,'Normal'],[60,'Longo']],40);else if(id==='lightning')h=lightningPicker('roomDuration',priorGame===id?priorSeconds:5);else if(id==='cards')h=deckPicker('roomDeckSize',snapshot.members.length);else if(id==='blind')h=blindPicker38(priorGoal);$('#roomOptions').innerHTML=h+adminPicker(D.games.find(g=>g.id===id),snapshot.members,priorAdmin??s.lastAdmin)}$('#roomGame').onchange=opts;opts();on('roomStart',()=>hostStart())}}
 function formText(id,placeholder,button='Enviar',max=60){return '<form id="'+id+'"><input class="textinput" id="'+id+'Input" placeholder="'+esc(placeholder)+'" maxlength="'+max+'" required autocomplete="off"><div class="controls"><button class="primary" type="submit">'+esc(button)+'</button></div></form>'}
-function bindForm(id,type,field='text'){const f=$('#'+id);if(f){const el=$('#'+id+'Input');el.value=onlineDraft[id]||'';el.oninput=()=>onlineDraft[id]=el.value;f.onsubmit=e=>{e.preventDefault();const valx=el.value.trim();if(valx){onlineDraft[id]='';el.value='';send(type,{[field]:valx})}}}}
+// Only restore unpublished text for this player and this turn in the same tab.
+const storage48='jt-unsent-48';
+function scope48(s){
+ if(!s||snapshot.closed||s.phase!=='play'||s.review)return '';
+ const {game,turn}=s;
+ if(!['friends','draw','who','mime','impostor','bomb','lightning'].includes(game))return '';
+ if(game==='friends'&&(s.step!=='write'||turn!==me()))return '';
+ if(game==='impostor'&&s.step!=='clues')return '';
+ if(game==='draw'&&s.drawStep!=='paint')return '';
+ if(['bomb','lightning'].includes(game)&&turn!==me())return '';
+ return JSON.stringify([roomId,me(),s.round,game,turn,s.step,s.index,game==='bomb'?s.prompt:s.deadline])
+}
+function clearText48(){
+ delete onlineDraft.text48;
+ if(!demo)try{sessionStorage.removeItem(storage48)}catch{}
+}
+function syncText48(s){
+ const key=scope48(s);
+ if(!key){clearText48();return}
+ if(onlineDraft.text48?.key===key)return;
+ const box=onlineDraft.text48={key,fields:{}};
+ if(!demo)try{
+   const old=JSON.parse(sessionStorage.getItem(storage48));
+   if(old?.key===key){
+     for(const [id,value] of Object.entries(old.values)){
+       if(typeof value==='string'&&['fact34','clueForm','guessForm','jtGuess','mimeGuess','bombAnswer','lightningWord'].includes(id))
+         box.fields[id]={value,failed:true}
+     }
+   }else sessionStorage.removeItem(storage48)
+ }catch{}
+}
+function saveText48(box){
+ if(demo||box!==onlineDraft.text48)return;
+ const values={};
+ for(const [id,a] of Object.entries(box.fields))if(a.value)values[id]=a.value;
+ try{
+   if(Object.keys(values).length)sessionStorage.setItem(storage48,JSON.stringify({key:box.key,values}));
+   else sessionStorage.removeItem(storage48)
+ }catch{}
+}
+function bindForm(id,type){
+ const form=$('#'+id),box=onlineDraft.text48;
+ if(!form||!box)return;
+ const input=form.querySelector('input,textarea'),button=form.querySelector('button');
+ const label=button.textContent,a=box.fields[id]??={value:''};
+ input.value=a.value;
+ a.paint=()=>{
+   input.readOnly=!!a.busy;
+   button.disabled=!!a.busy;
+   button.textContent=a.busy?'Enviando…':a.failed?'Reenviar':label;
+   if(input.value!==a.value)input.value=a.value;
+ };
+ a.paint();
+ input.oninput=()=>{a.value=input.value;saveText48(box)};
+ form.onsubmit=async e=>{
+   e.preventDefault();
+   if(a.busy||box!==onlineDraft.text48||!roomOpen||scope48(snapshot?.state)!==box.key)return;
+   const text=input.value.trim();
+   if(!text)return toast(type==='fact'?'Escreva um fato primeiro.':'Digite uma resposta.');
+   a.value=input.value;a.busy=true;saveText48(box);a.paint();
+   let ok=false;
+   try{ok=await send(type,type==='fact'?{text,index:snapshot.state.index}:{text})}
+   finally{
+     a.busy=false;a.failed=!ok;
+     if(ok)a.value='';
+     saveText48(box);
+     if(box===onlineDraft.text48)a.paint()
+   }
+ }
+}
 function chatUI(s){return '<div class="online-chat">'+(s.chat||[]).slice(-12).map(x=>'<p><b>'+esc(name(x.user))+':</b> '+esc(x.text)+'</p>').join('')+'</div>'+formText('clueForm','Escrever dica ou comentário','Enviar mensagem',100)}
 function waitText(s){return '<div class="room-wait">Vez de <b>'+esc(name(s.turn))+'</b> · Aguarde sua vez.</div>'}
 // Retain a timed answer through redraws and failed requests, within this turn.
@@ -493,7 +562,7 @@ else if(s.mode==='near'&&['who','mime','bomb','lightning'].includes(s.game)){
  }
 }
 else switch(s.game){
-case'friends':h+=friendshipPanel(s,own,host());binds.push(()=>friendshipBind(s,send,onlineDraft));break;
+case'friends':h+=friendshipPanel(s,own,host());binds.push(()=>s.step==='write'&&own?bindForm('fact34','fact'):friendshipBind(s,send));break;
 case'draw':case'emoji':{
  const artist=s.game==='draw'&&own;
  if(s.picking){
@@ -591,6 +660,7 @@ body.dataset.scene=s.game||'';body.dataset.match=!snapshot.closed&&s.phase!=='lo
 reactionRoom(body.dataset.match==='yes'&&!demo?s.round:null);
 if(!demo&&(snapshot.closed||s.phase!=='play'||s.review||!['five','stop'].includes(s.game)||(s.game==='five'&&(s.step!=='answer'||s.turn!==me()))||s.submitted?.includes(me())))resetTimed47();
 attempt45(s);if(!snapshot.closed)roomSound(s);if(localRound!==s.round){locked43='';vote43='';localRound=s.round;onlineDraft={};blindStart=0;memoryInput=[];memoryShown=''}
+syncText48(s);
 if(snapshot.closed){setBody(round('SALA ENCERRADA','Até a próxima!')+controls(btn('closeOnline','Voltar')));on('closeOnline',()=>{save('ff-room-'+me(),null);roomId=null;closeModal()});return}
 if(s.game==='draw'&&s.phase==='play'&&['pause','vote'].includes(s.drawStep))return display37(s);
 const canvas=body.querySelector('.sketch');
@@ -716,7 +786,7 @@ async function poll(){if(polling||!roomId||!roomOpen)return;polling=true;const r
  snapshot=r;const receivedAt=Date.now();if(receivedAt-requestedAt<2000||!offset)offset=Number(r.serverTime)-(receivedAt+requestedAt)/2;if(r.closed){sessionStorage.removeItem('jt-active');save('ff-room-'+me(),null);render();stopSync43();clearInterval(interval);return}if(host()&&(r.state.phase==='play'||(r.state.phase==='result'&&r.state.admin))&&!sending){const state=clone(r.state),secrets=clone(r.hostSecrets||{}),acts=r.actions||[];let changed=false;for(const a of acts){process(state,secrets,a);state.lastAction=Number(a.id);changed=true}if(state.phase==='play')changed=timeouts(state,secrets)||changed;
 const memberIds=new Set(r.members.map(p=>p.id));if(state.phase==='play'&&state.players.some(p=>!memberIds.has(p.id))){result(state,'Jogador saiu','Voltem ao lobby e iniciem uma nova rodada.');changed=true}
 if(changed)await updateState(state,secrets);else render()}else render()}catch(e){if(roomOpen&&target===roomId&&!demo){
- if(/Sem acesso|não encontrada/i.test(e.message)){clearAttempt46();sessionStorage.removeItem('jt-active');stopSync43();clearInterval(interval);roomOpen=false;save('ff-room-'+me(),null);setBody('<p>Você não está mais nesta sala.</p>');return}
+ if(/Sem acesso|não encontrada/i.test(e.message)){clearAttempt46();clearText48();sessionStorage.removeItem('jt-active');stopSync43();clearInterval(interval);roomOpen=false;save('ff-room-'+me(),null);setBody('<p>Você não está mais nesta sala.</p>');return}
  reconnecting=true;if(!$('#jtLost'))body.insertAdjacentHTML('afterbegin','<div class="notice" id="jtLost">Reconectando à sala…</div>');
  const t=$('#roomError');if(t)t.textContent='Conexão instável: '+e.message;else if(!snapshot){setBody('<p class="room-error">'+esc(e.message)+'</p>'+controls(btn('backOnline','Voltar','ghost')));on('backOnline',()=>{save('ff-room-'+me(),null);roomId=null;openOnline()})}}}finally{polling=false;if(queued43){queued43=false;syncSoon43()}}}
 async function enterRoom(id,initialMode){sessionStorage.setItem('jt-active',JSON.stringify({id,uid:me()}));if(location.hash)history.replaceState(null,'',location.pathname+location.search);roomId=id;snapshot=null;restoreAttempt46();save('ff-room-'+me(),id);showModal('Sala online','🌐','<div class="room-wait">Conectando à sala…</div><p id="roomError" class="room-error"></p>');roomOpen=true;lastRender='';clearInterval(interval);
